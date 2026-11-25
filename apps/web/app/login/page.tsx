@@ -4,25 +4,26 @@ import { createClient } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-function requireEnv(key: string): string {
-  const value = process.env[key]
-  if (!value) {
-    throw new Error(`Missing environment variable: ${key}`)
-  }
-  return value
+// Akses harus statis (process.env.NEXT_PUBLIC_X), bukan process.env[key].
+// Next.js hanya meng-inline referensi statis ke bundle browser; akses dinamis
+// dibaca dari polyfill process.env yang kosong di browser.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    'Missing environment variable: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+  )
 }
 
-export default function LoginPage() {
-  const supabaseUrl = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
-  const supabaseKey = requireEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
+const supabase = createClient(supabaseUrl, supabaseKey)
 
+export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
-  const supabase = createClient(supabaseUrl, supabaseKey)
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
