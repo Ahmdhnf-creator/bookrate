@@ -291,8 +291,8 @@ begin
     return new;
   end if;
 
-  -- INSERT atau perubahan PRIVATE → PUBLIC.
-  if tg_op = 'INSERT' or not v_was_public then
+  -- INSERT PUBLIC saja; transisi PRIVATE->PUBLIC TIDAK buat aktivitas retroaktif (test V08).
+  if tg_op = 'INSERT' then
     if new.status = 'READING' then
       v_type := 'BOOK_STARTED';
     elsif new.status = 'FINISHED' then
