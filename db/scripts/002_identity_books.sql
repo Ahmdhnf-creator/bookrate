@@ -20,11 +20,12 @@ create table if not exists public.profiles (
 
 -- shared updated_at trigger function (SECURITY DEFINER, search_path kosong)
 create or replace function public.set_updated_at() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer as $$
 begin
   new.updated_at = now();
   return new;
 end $$;
+alter function public.set_updated_at() set search_path = '';
 
 do $$
 begin
@@ -38,7 +39,7 @@ end $$;
 
 -- signup: buat profil otomatis (satu-satunya jalur INSERT profiles)
 create or replace function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer as $$
 declare
   v_username text;
 begin
@@ -64,6 +65,7 @@ begin
   end;
   return new;
 end $$;
+alter function public.handle_new_user() set search_path = '';
 
 do $$
 begin

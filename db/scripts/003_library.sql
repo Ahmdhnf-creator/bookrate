@@ -76,12 +76,13 @@ end $$;
 -- SECURITY DEFINER dengan cek kepemilikan DI DALAM fungsi; search_path kosong.
 -- DIREVOKE dari public/anon; hanya authenticated (pemilik) yang boleh execute.
 create or replace function public.library_entry_notes(entry_id uuid) returns text
-language sql security definer set search_path = '' as $$
+language sql security definer as $$
   select l.notes
   from public.library_entries l
   where l.id = entry_id
     and l.user_id = (select auth.uid());
 $$;
+alter function public.library_entry_notes(uuid) set search_path = '';
 
 revoke execute on function public.library_entry_notes(uuid) from public, anon;
 grant execute on function public.library_entry_notes(uuid) to authenticated;

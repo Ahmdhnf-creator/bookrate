@@ -328,7 +328,7 @@ end $$;
 -- Agregat rating hanya dari review aktif.
 -- security_invoker memastikan view mengikuti RLS caller.
 create or replace view public.book_rating_summary
-with (security_invoker = on) as
+with (security_invoker = true) as
 select
   b.id as book_id,
   count(r.id)::bigint as rating_count,
@@ -343,11 +343,13 @@ group by b.id;
 revoke all on table public.book_rating_summary from anon, authenticated;
 grant select on table public.book_rating_summary to anon, authenticated;
 
+alter view public.book_rating_summary set (security_invoker = true);
+
 -- Statistik profil publik hanya berupa angka agregat.
 -- Entri library PRIVATE tidak ikut dihitung.
 -- security_invoker memastikan akses mengikuti RLS caller.
 create or replace view public.profile_stats
-with (security_invoker = on) as
+with (security_invoker = true) as
 select
   p.id as profile_id,
 
@@ -390,6 +392,8 @@ from public.profiles p;
 
 revoke all on table public.profile_stats from anon, authenticated;
 grant select on table public.profile_stats to anon, authenticated;
+
+alter view public.profile_stats set (security_invoker = true);
 
 -- ---------------------------------------------------------------- VERIFY --
 
