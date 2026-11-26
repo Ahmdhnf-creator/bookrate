@@ -25,6 +25,11 @@ create table public._t006_results (
 );
 create table public._t006_ids (k text primary key, v uuid not null);
 
+-- grant EARLY: session membaca _t006_ids sbg `authenticated` di `set_config`
+-- DAN di dalam test; `authenticated` tidak bisa membaca tabel temp ini tanpa grant.
+grant select on public._t006_ids to authenticated;
+grant select on public._t006_results to authenticated;
+
 create or replace function public._t006_record(p_name text, p_ok boolean, p_detail text)
 returns void language sql security definer set search_path = '' as $$
   insert into public._t006_results (name, ok, detail) values (p_name, p_ok, p_detail);
@@ -550,9 +555,6 @@ select public._t006_expect_true('P07 notif REVIEW_LIKED utuh (type & actor tidak
   limit 1
 $sql$);
 -- ================================================================ RINGKASAN --
-grant select on public._t006_results to authenticated;
-grant select on public._t006_ids to authenticated;
-
 -- DEBUG: detail sebagai result-set TERAKHIR (Supabase hanya tampilkan yang terakhir)
 select name, ok, detail from public._t006_results where not ok order by name;
 rollback;
