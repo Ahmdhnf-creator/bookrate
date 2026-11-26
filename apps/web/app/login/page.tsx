@@ -1,6 +1,6 @@
 'use client'
 
-import { createClient } from '@supabase/supabase-js'
+import { createBrowserClient } from '@supabase/ssr'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -16,7 +16,7 @@ if (!supabaseUrl || !supabaseKey) {
   )
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey)
+const supabase = createBrowserClient(supabaseUrl, supabaseKey)
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
