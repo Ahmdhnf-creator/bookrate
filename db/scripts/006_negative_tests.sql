@@ -341,14 +341,16 @@ $sql$);
 select public._t006_expect_fail_42501('N02 actor_id notifikasi sendiri TIDAK bisa diubah', $sql$
   update public.notifications set actor_id = (select v from public._t006_ids where k = 'a')
   where id = (select id from public.notifications
-              where user_id = (select v from public._t006_ids where k = 'a'))
-                and notification_type = 'REVIEW_LIKED' limit 1)
+              where user_id = (select v from public._t006_ids where k = 'a')
+                and notification_type = 'REVIEW_LIKED'
+              order by created_at limit 1)
 $sql$);
 select public._t006_expect_fail_42501('N03 user_id notifikasi sendiri TIDAK bisa diubah', $sql$
   update public.notifications set user_id = (select v from public._t006_ids where k = 'b')
   where id = (select id from public.notifications
-              where user_id = (select v from public._t006_ids where k = 'a'))
-                and notification_type = 'REVIEW_LIKED' limit 1)
+              where user_id = (select v from public._t006_ids where k = 'a')
+                and notification_type = 'REVIEW_LIKED'
+              order by created_at limit 1)
 $sql$);
 select public._t006_expect_true('S01 stats publik TANPA koleksi privat (baca=1, sedang=0)', $sql$
   select books_read = 1 and currently_reading = 0 from public.profile_stats
