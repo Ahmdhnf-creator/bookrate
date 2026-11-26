@@ -277,6 +277,7 @@ begin
   end if;
 
   -- FOLLOWS
+  drop policy if exists "follows_select_public" on public.follows;
   if not exists (
     select 1 from pg_policies
     where schemaname = 'public'
@@ -291,19 +292,13 @@ begin
     $p$;
   end if;
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'public'
-      and tablename = 'follows'
-      and policyname = 'follows_insert_own'
-  ) then
-    execute $p$
-      create policy "follows_insert_own"
-      on public.follows
-      for insert
-      with check (follower_id = (select auth.uid()))
-    $p$;
-  end if;
+  drop policy if exists "follows_insert_own" on public.follows;
+  execute $p$
+    create policy "follows_insert_own"
+    on public.follows
+    for insert
+    with check (follower_id = (select auth.uid()))
+  $p$;
 
   if not exists (
     select 1 from pg_policies
