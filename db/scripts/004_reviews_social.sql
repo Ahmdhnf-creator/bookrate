@@ -301,10 +301,7 @@ begin
       create policy "follows_insert_own"
       on public.follows
       for insert
-      with check (
-        follower_id = (select auth.uid())
-        and follower_id <> following_id
-      )
+      with check (follower_id = (select auth.uid()))
     $p$;
   end if;
 

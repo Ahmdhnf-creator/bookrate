@@ -1,4 +1,3 @@
--- DEBUG version: tidak pakai begin/rollback, akhiran query detail agar terlihat di Supabase
 -- ============================================================================
 -- 006_negative_tests.sql — seluruh negative authorization test.
 -- Prasyarat: 2 akun uji sudah terdaftar di Supabase Dashboard (Authentication →
@@ -9,6 +8,7 @@
 -- Sesi: A → B → A-kembali (notifikasi/statistik) → V (visibility) → ANON → POSTGRES.
 -- ============================================================================
 
+begin;
 
 drop table if exists public._t006_results;
 drop table if exists public._t006_ids;
@@ -341,14 +341,16 @@ $sql$);
 select public._t006_expect_fail_42501('N02 actor_id notifikasi sendiri TIDAK bisa diubah', $sql$
   update public.notifications set actor_id = (select v from public._t006_ids where k = 'a')
   where id = (select id from public.notifications
-              where user_id = (select v from public._t006_ids where k = 'a'))
-                and notification_type = 'REVIEW_LIKED' limit 1)
+              where user_id = (select v from public._t006_ids where k = 'a')
+                and notification_type = 'REVIEW_LIKED'
+              order by created_at limit 1)
 $sql$);
 select public._t006_expect_fail_42501('N03 user_id notifikasi sendiri TIDAK bisa diubah', $sql$
   update public.notifications set user_id = (select v from public._t006_ids where k = 'b')
   where id = (select id from public.notifications
-              where user_id = (select v from public._t006_ids where k = 'a'))
-                and notification_type = 'REVIEW_LIKED' limit 1)
+              where user_id = (select v from public._t006_ids where k = 'a')
+                and notification_type = 'REVIEW_LIKED'
+              order by created_at limit 1)
 $sql$);
 select public._t006_expect_true('S01 stats publik TANPA koleksi privat (baca=1, sedang=0)', $sql$
   select books_read = 1 and currently_reading = 0 from public.profile_stats
@@ -548,19 +550,9 @@ select public._t006_expect_true('P07 notif REVIEW_LIKED utuh (type & actor tidak
   limit 1
 $sql$);
 -- ================================================================ RINGKASAN --
-
 grant select on public._t006_results to authenticated;
 grant select on public._t006_ids to authenticated;
 
+-- DEBUG: detail sebagai result-set TERAKHIR (Supabase hanya tampilkan yang terakhir)
 select name, ok, detail from public._t006_results where not ok order by name;
-select
-case
-when count(*) = count(*) filter (where ok)
-then 'ALL NEGATIVE TESTS PASSED: ' || count(*) || ' pemeriksaan'
-else 'TESTS FAILED: ' || count(*) filter (where not ok) || ' gagal dari '
-|| count(*) || ' pemeriksaan'
-end as hasil
-from public._t006_results;
-
-
-select name, ok, detail from public._t006_results where not ok order by name;
+rollback;
