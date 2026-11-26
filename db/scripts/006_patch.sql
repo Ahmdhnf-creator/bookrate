@@ -20,3 +20,12 @@ begin
       add constraint follows_no_self check (follower_id <> following_id);
   end if;
 end $$;
+
+-- A16: policy `reviews_update_own` lama tidak di-update oleh `if not exists`.
+-- Drop + recreate agar A16 soft-delete review sendiri tidak kena 42501.
+drop policy if exists "reviews_update_own" on public.reviews;
+create policy "reviews_update_own"
+  on public.reviews
+  for update
+  using (user_id = (select auth.uid()) and deleted_at is null)
+  with check (user_id = (select auth.uid()));
