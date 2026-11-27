@@ -52,3 +52,23 @@ export async function setLibraryStatus(
   revalidatePath('/books/library')
   return { status: 'saved' }
 }
+
+/** Like/unlike review (likes, PK review+user). */
+export async function toggleLike(
+  reviewId: string,
+): Promise<{ status: 'liked' | 'unliked' | 'unauthenticated' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+
+  const liked = await withUserContext(claims, async (tx) => {
+    const key = { review_id_user_id: { review_id: reviewId, user_id: claims.sub } }
+    const existing = await tx.likes.findUnique({ where: key })
+    if (existing) {
+      await tx.likes.delete({ where: key })
+      return false
+    }
+    await tx.likes.create({ data: { review_id: reviewId, user_id: claims.sub } })
+    return true
+  })
+  return { status: liked ? 'liked' : 'unliked' }
+}

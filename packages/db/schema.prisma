@@ -127,3 +127,13 @@ model library_entries {
   @@unique([user_id, book_id])
   @@index([user_id])
 }
+
+// public.likes (Gate V2 004). like pada review. PK (review_id,user_id). authenticated SELECT+INSERT+DELETE.
+model likes {
+  review_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  @@id([review_id, user_id])
+  @@index([user_id])
+}
