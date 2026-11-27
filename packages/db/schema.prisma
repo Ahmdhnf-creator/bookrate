@@ -120,7 +120,7 @@ model library_entries {
   start_date DateTime?         @db.Date
   finish_date DateTime?        @db.Date
   visibility library_visibility @default(PRIVATE)
-  notes      String?
+  // notes: DB column ada, SELALU privat; authenticated TIDAK punya SELECT (003) -> jangan di-Prisma.
   created_at DateTime          @default(now())
   updated_at DateTime          @default(now())
 
