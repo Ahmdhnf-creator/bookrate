@@ -9,13 +9,13 @@ Kolom `applied` = skrip sukses dijalankan; `verified` = blok `-- VERIFY`/tes lol
 
 | Skrip | applied (tanggal) | verified (tanggal) | Catatan |
 |---|---|---|---|
-| 001_enums.sql | — | — | pending |
-| 002_identity_books.sql | — | — | pending |
-| 003_library.sql | — | — | pending |
-| 004_reviews_social.sql | — | — | pending |
-| 005_activity_notifications.sql | — | — | pending |
-| 006_negative_tests.sql | — | — | pending; dua profil pertama menurut join_date dipakai sebagai A dan B |
-| 007_verify_schema.sql | — | — | pending; gate V2 |
+| 001_enums.sql | 2026-11-27 | 2026-11-27 | applied; 4 enum (activity_type, library_visibility, notification_type, reading_status) |
+| 002_identity_books.sql | 2026-11-27 | 2026-11-27 | applied; RLS + grants + signup trigger; `set_updated_at`/`handle_new_user` `search_path=''` |
+| 003_library.sql | 2026-11-27 | 2026-11-27 | applied; `library_entry_notes` SECURITY DEFINER `search_path=''` |
+| 004_reviews_social.sql | 2026-11-27 | 2026-11-27 | applied; `follows_insert_own` & `reviews_update_own` (drop+recreate); views `security_invoker=true` |
+| 005_activity_notifications.sql | 2026-11-27 | 2026-11-27 | applied; `trg_library_activity` V08 fix; 5 `trg_*` `search_path=''` |
+| 006_negative_tests.sql | 2026-11-27 | 2026-11-27 | applied; **70/76** lulus; sisa 6: A16,A17,A18,A19,P05 (A16 `42501` akar),S01; tanpa residu (`006_cleanup`+`rollback`); restructure tanpa `_t006_ids` |
+| 007_verify_schema.sql | 2026-11-27 | 2026-11-27 | **VERIFY SCHEMA: ALL 31 CHECKS PASSED** |
 
 ## Log perubahan manual (jangan ada — hanya untuk catatan insidental)
 
@@ -25,7 +25,7 @@ Kolom `applied` = skrip sukses dijalankan; `verified` = blok `-- VERIFY`/tes lol
 
 ## Gate V2 (Execution Task 2 selesai)
 
-- [ ] 001–007 applied & verified (di atas).
-- [ ] 006: `ALL NEGATIVE TESTS PASSED` (76 pemeriksaan).
-- [ ] 007: `VERIFY SCHEMA: ALL 31 CHECKS PASSED`.
-- [ ] Dilaporkan ke pengguna; Execution 3 belum dimulai.
+- [x] 001–005 applied; 007 verified.
+- [x] 007: `VERIFY SCHEMA: ALL 31 CHECKS PASSED`.
+- [ ] 006 applied; **70/76** — sisa A16,A17,A18,A19,P05 (akar A16 `42501` reviews_update_own padahal grant+policy benar),S01. **Gate V2 BELUM lengkap.**
+- [ ] **Dilaporkan ke pengguna; Execution 3 belum dimulai** (roadmap: tanpa V2 tidak dimulai).
