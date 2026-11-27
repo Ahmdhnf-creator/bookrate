@@ -10,10 +10,9 @@ describe('nav bar', () => {
     expect(src).toContain('getUserClaims')
   })
 
-  test('nav-bar punya link utama + form logout', () => {
+  test('navbar restruktur: BookRate + My Akun + Logout (bukan daftar buku)', () => {
     const src = read('../src/components/nav-bar.tsx')
-    expect(src).toContain('/books')
-    expect(src).toContain('/books/new')
+    expect(src).toContain('/account')
     expect(src).toContain('signOut')
     expect(src).toContain('<form')
   })

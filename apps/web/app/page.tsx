@@ -16,6 +16,13 @@ export default async function HomePage() {
   } catch {
     picks = []
   }
+  // Recommend tren & ramai: proxy popularitas (bukan data Google 'trending' resmi).
+  let recommend: Awaited<ReturnType<typeof searchBooksServer>> = []
+  try {
+    recommend = await searchBooksServer('bestseller')
+  } catch {
+    recommend = []
+  }
 
   const collection = session
     ? await withUserContext(session, (tx) =>
@@ -57,7 +64,7 @@ export default async function HomePage() {
       {/* Editor's Picks / Terkini dari Google Books */}
       <section className="mb-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">Editor's Picks</h2>
+          <h2 className="text-xl font-bold text-gray-900">Booming</h2>
           <a href="/books?q=subject:fiction" className="text-sm text-blue-600 hover:underline">
             See All
           </a>
@@ -66,6 +73,24 @@ export default async function HomePage() {
           {picks.slice(0, 10).map((b, i) => (
             <BookCard
               key={b.google_books_id ?? b.openlibrary_id ?? i}
+              book={{
+                title: b.title,
+                authors: b.authors,
+                cover_url: b.cover_url,
+                published_date: b.published_date,
+              }}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Recommend tren & ramai */}
+      <section className="mb-10">
+        <h2 className="mb-4 text-xl font-bold text-gray-900">Recommend</h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {recommend.slice(0, 5).map((b, i) => (
+            <BookCard
+              key={`rec-${b.google_books_id ?? b.openlibrary_id ?? i}`}
               book={{
                 title: b.title,
                 authors: b.authors,

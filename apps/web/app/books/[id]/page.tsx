@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 import BookActions from './book-actions'
+import FavoriteButton from './favorite-button'
 import ReviewsSection, { type ReviewView } from './reviews-section'
 
 export default async function BookDetailPage({ params }: { params: { id: string } }) {
@@ -10,9 +11,8 @@ export default async function BookDetailPage({ params }: { params: { id: string 
   if (!session) return null
 
   const claims = session
-  const { book, avgRating, ratingCount, yourRating, yourStatus, reviews } = await withUserContext(
-    claims,
-    async (tx) => {
+  const { book, avgRating, ratingCount, yourRating, yourStatus, reviews, favorited } =
+    await withUserContext(claims, async (tx) => {
       const book = await tx.books.findUnique({ where: { id: params.id } })
       const agg = await tx.reviews.aggregate({
         where: { book_id: params.id, deleted_at: null },
@@ -31,6 +31,10 @@ export default async function BookDetailPage({ params }: { params: { id: string 
         ratingCount: agg._count,
         yourRating: your ? Number(your.rating) : null,
         yourStatus: lib?.status ?? null,
+        favorited:
+          (await tx.book_favorites
+            .findUnique({ where: { user_id_book_id: { user_id: claims.sub, book_id: params.id } } })
+            .catch(() => null)) != null,
         reviews: await (async () => {
           const reviewRows = await tx.reviews.findMany({
             where: { book_id: params.id, deleted_at: null },
@@ -68,8 +72,7 @@ export default async function BookDetailPage({ params }: { params: { id: string 
           return reviews
         })(),
       }
-    },
-  )
+    })
 
   if (!book) {
     return (
@@ -121,6 +124,9 @@ export default async function BookDetailPage({ params }: { params: { id: string 
           )}
         </div>
 
+        <div className="flex items-center gap-2">
+          <FavoriteButton bookId={book.id} initialFavorited={favorited} />
+        </div>
         <BookActions bookId={book.id} yourRating={yourRating} yourStatus={yourStatus} />
 
         <section className="mt-8">
@@ -208,24 +214,10 @@ export default async function BookDetailPage({ params }: { params: { id: string 
               )}
             </dl>
 
-            <div className="pt-4 border-t border-gray-200 flex gap-3">
-              <Link
-                href={`/books/${book.id}/edit`}
-                className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 transition"
-              >
-                Edit
-              </Link>
-              <form action={deleteBook} className="flex">
-                <input type="hidden" name="id" value={book.id} />
-                <button
-                  type="submit"
-                  onClick={() => window.confirm('Yakin ingin menghapus buku ini?')}
-                  className="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 transition"
-                >
-                  Hapus
-                </button>
-              </form>
-            </div>
+            <p className="pt-4 border-t border-gray-200 text-xs text-gray-400">
+              Katalog `public.books` insert-only — kamu bisa tambah; tidak bisa edit/hapus. Rating &
+              library kamu terpisah.
+            </p>
           </div>
         </div>
       </article>

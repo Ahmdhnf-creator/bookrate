@@ -1,15 +1,8 @@
 import { signOut } from './nav-actions'
 import NavLink from './nav-link'
 
-const LINKS = [
-  { href: '/books', label: 'Daftar Buku' },
-  { href: '/books/new', label: 'Tambah' },
-  { href: '/books/library', label: 'My Library' },
-  { href: '/books/lists', label: 'Book Lists' },
-  { href: '/books/categories', label: 'Kategori' },
-  { href: '/books/goals', label: 'Goal' },
-  { href: '/books/quotes', label: 'Kutipan' },
-]
+// Navbar ringan: BookRate + My Akun + Logout. (Data pribadi di profil.)
+const LINKS = [{ href: '/account', label: 'My Akun' }]
 
 export default function NavBar() {
   return (

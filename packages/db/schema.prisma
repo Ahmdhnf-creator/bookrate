@@ -159,3 +159,13 @@ model follows {
   @@id([follower_id, following_id])
   @@index([following_id])
 }
+
+// Favorit buku (Approach a; orthogonal dgn library_entries). public.book_favorites PK(user_id,book_id).
+model book_favorites {
+  user_id    String   @db.Uuid
+  book_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  @@id([user_id, book_id])
+  @@index([book_id])
+}
