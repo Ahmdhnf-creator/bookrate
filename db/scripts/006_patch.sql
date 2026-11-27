@@ -27,5 +27,4 @@ drop policy if exists "reviews_update_own" on public.reviews;
 create policy "reviews_update_own"
   on public.reviews
   for update
-  using (user_id = (select auth.uid()) and deleted_at is null)
-  with check (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) and deleted_at is null);
