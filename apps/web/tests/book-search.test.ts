@@ -2,14 +2,34 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { searchBooks } from '../src/lib/book-search'
 
 const realFetch = globalThis.fetch
-afterEach(() => { globalThis.fetch = realFetch })
+afterEach(() => {
+  globalThis.fetch = realFetch
+})
 
 describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
   test('Google Books keyless: URL tanpa key, map volumeInfo + isbn', async () => {
     let calledUrl = ''
     globalThis.fetch = (async (url: string) => {
       calledUrl = url
-      return { ok: true, json: async () => ({ items: [{ id: 'gb-1', volumeInfo: { title: 'Judul', authors: ['A'], industryIdentifiers: [{ type: 'ISBN_10', identifier: '1234567890' }, { type: 'ISBN_13', identifier: '9781234567890' }], categories: ['Fiction'] } }] }) } as unknown as Response
+      return {
+        ok: true,
+        json: async () => ({
+          items: [
+            {
+              id: 'gb-1',
+              volumeInfo: {
+                title: 'Judul',
+                authors: ['A'],
+                industryIdentifiers: [
+                  { type: 'ISBN_10', identifier: '1234567890' },
+                  { type: 'ISBN_13', identifier: '9781234567890' },
+                ],
+                categories: ['Fiction'],
+              },
+            },
+          ],
+        }),
+      } as unknown as Response
     }) as typeof fetch
     const r = await searchBooks('hello')
     expect(calledUrl).toContain('https://www.googleapis.com/books/v1/volumes')
@@ -25,8 +45,14 @@ describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
     let calls = 0
     globalThis.fetch = (async (url: string) => {
       calls++
-      if (url.includes('googleapis')) return { ok: false, json: async () => ({}) } as unknown as Response
-      return { ok: true, json: async () => ({ docs: [{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }] }) } as unknown as Response
+      if (url.includes('googleapis'))
+        return { ok: false, json: async () => ({}) } as unknown as Response
+      return {
+        ok: true,
+        json: async () => ({
+          docs: [{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }],
+        }),
+      } as unknown as Response
     }) as typeof fetch
     const r = await searchBooks('x')
     expect(calls).toBe(2)
@@ -36,13 +62,23 @@ describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
   })
 
   test('drop kandidat tanpa identifier apa pun (books_has_identifier)', async () => {
-    globalThis.fetch = (async () => ({ ok: true, json: async () => ({ items: [{ id: '', volumeInfo: { title: 'no-id', authors: [] } }] }) }) as unknown as Response) as typeof fetch
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        json: async () => ({ items: [{ id: '', volumeInfo: { title: 'no-id', authors: [] } }] }),
+      }) as unknown as Response) as typeof fetch
     const r = await searchBooks('x')
     expect(r.length).toBe(0)
   })
 
   test('partial metadata aman (authors/categories kosong, published_date teks)', async () => {
-    globalThis.fetch = (async () => ({ ok: true, json: async () => ({ items: [{ id: 'gb-2', volumeInfo: { title: 'T', publishedDate: '2020' } }] }) }) as unknown as Response) as typeof fetch
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        json: async () => ({
+          items: [{ id: 'gb-2', volumeInfo: { title: 'T', publishedDate: '2020' } }],
+        }),
+      }) as unknown as Response) as typeof fetch
     const r = await searchBooks('x')
     expect(r[0].authors).toEqual([])
     expect(r[0].categories).toEqual([])
