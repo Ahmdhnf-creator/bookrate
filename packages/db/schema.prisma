@@ -79,3 +79,51 @@ model books {
   created_at      DateTime  @default(now())
   updated_at      DateTime  @default(now())
 }
+
+// ==== Tahap1: BookRate inti — tabel existing DB Gate-V2 (003/004), hanya read/write, bukan Prisma-managed ====
+
+enum reading_status {
+  WANT_TO_READ
+  READING
+  FINISHED
+}
+
+enum library_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+// public.reviews (RLS user_id=auth.uid). book_id -> public.books.
+model reviews {
+  id         String   @id @default(uuid()) @db.Uuid
+  user_id    String   @db.Uuid
+  book_id    String   @db.Uuid
+  rating     Decimal  @db.Decimal(2, 1)
+  title      String?
+  content    String?
+  spoiler    Boolean  @default(false)
+  deleted_at DateTime?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  @@index([book_id])
+  @@index([user_id])
+}
+
+// public.library_entries (RLS user_id=auth.uid). status public.reading_status. unique(user_id,book_id).
+model library_entries {
+  id         String            @id @default(uuid()) @db.Uuid
+  user_id    String            @db.Uuid
+  book_id    String            @db.Uuid
+  status     reading_status    @default(WANT_TO_READ)
+  progress   Int               @default(0)
+  start_date DateTime?         @db.Date
+  finish_date DateTime?        @db.Date
+  visibility library_visibility @default(PRIVATE)
+  notes      String?
+  created_at DateTime          @default(now())
+  updated_at DateTime          @default(now())
+
+  @@unique([user_id, book_id])
+  @@index([user_id])
+}

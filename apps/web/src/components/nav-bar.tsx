@@ -4,6 +4,7 @@ import NavLink from './nav-link'
 const LINKS = [
   { href: '/books', label: 'Daftar Buku' },
   { href: '/books/new', label: 'Tambah' },
+  { href: '/books/library', label: 'My Library' },
   { href: '/books/categories', label: 'Kategori' },
   { href: '/books/goals', label: 'Goal' },
   { href: '/books/quotes', label: 'Kutipan' },

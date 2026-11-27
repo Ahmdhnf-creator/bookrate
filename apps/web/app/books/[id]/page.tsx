@@ -2,14 +2,36 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
+import BookActions from './book-actions'
 
 export default async function BookDetailPage({ params }: { params: { id: string } }) {
   const session = await getUserClaims()
   if (!session) return null
 
   const claims = session
-  const book = await withUserContext(claims, async (tx) =>
-    tx.books.findUnique({ where: { id: params.id } }),
+  const { book, avgRating, ratingCount, yourRating, yourStatus } = await withUserContext(
+    claims,
+    async (tx) => {
+      const book = await tx.books.findUnique({ where: { id: params.id } })
+      const agg = await tx.reviews.aggregate({
+        where: { book_id: params.id, deleted_at: null },
+        _avg: { rating: true },
+        _count: true,
+      })
+      const your = await tx.reviews.findFirst({
+        where: { book_id: params.id, user_id: claims.sub, deleted_at: null },
+      })
+      const lib = await tx.library_entries.findUnique({
+        where: { user_id_book_id: { user_id: claims.sub, book_id: params.id } },
+      })
+      return {
+        book,
+        avgRating: agg._avg.rating ? Number(agg._avg.rating) : null,
+        ratingCount: agg._count,
+        yourRating: your ? Number(your.rating) : null,
+        yourStatus: lib?.status ?? null,
+      }
+    },
   )
 
   if (!book) {
@@ -50,6 +72,19 @@ export default async function BookDetailPage({ params }: { params: { id: string 
             {book.publisher && <span>{book.publisher}</span>}
           </div>
         </header>
+
+        {/* Rating agregat + My Library */}
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          {avgRating !== null ? (
+            <span>
+              ★ {avgRating.toFixed(1)} <span className="text-gray-400">({ratingCount} ulasan)</span>
+            </span>
+          ) : (
+            <span>Belum ada rating</span>
+          )}
+        </div>
+
+        <BookActions bookId={book.id} yourRating={yourRating} yourStatus={yourStatus} />
 
         <div className="flex gap-6">
           <div className="flex-shrink-0 w-48">
