@@ -3,11 +3,12 @@ begin;
 
 -- helper (postgres, bukan security definer; dipanggil sbg authenticated)
 create or replace function public._probe_a16_update(p_rev uuid)
-returns table(ok boolean, errstate text, msg text, uid_not_null boolean, deleted_was_null boolean)
+returns table(ok boolean, errstate text, msg text, uid_not_null boolean, deleted_was_null boolean, uid_matches_user boolean)
 language plpgsql as $$
 begin
-  ok := false; errstate := null; msg := null; uid_not_null := (auth.uid() is not null);
+  ok := false; errstate := null; msg := null; uid_not_null := (auth.uid() is not null); uid_matches_user := null;
   deleted_was_null := (select deleted_at is null from public.reviews where id = p_rev);
+  uid_matches_user := (auth.uid() = (select user_id from public.reviews where id = p_rev));
   update public.reviews set deleted_at = now() where id = p_rev;
   ok := true; return next; return;
 exception when others then
