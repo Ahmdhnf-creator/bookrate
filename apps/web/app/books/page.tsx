@@ -1,4 +1,5 @@
 import BookCard, { type BookCardData } from '../../src/components/book-card'
+import EmptyState from '../../src/components/empty-state'
 import SearchBar from '../../src/components/search-bar'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
