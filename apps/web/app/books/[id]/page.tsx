@@ -3,13 +3,14 @@ import Link from 'next/link'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 import BookActions from './book-actions'
+import ReviewsSection, { type ReviewView } from './reviews-section'
 
 export default async function BookDetailPage({ params }: { params: { id: string } }) {
   const session = await getUserClaims()
   if (!session) return null
 
   const claims = session
-  const { book, avgRating, ratingCount, yourRating, yourStatus } = await withUserContext(
+  const { book, avgRating, ratingCount, yourRating, yourStatus, reviews } = await withUserContext(
     claims,
     async (tx) => {
       const book = await tx.books.findUnique({ where: { id: params.id } })
@@ -30,6 +31,42 @@ export default async function BookDetailPage({ params }: { params: { id: string 
         ratingCount: agg._count,
         yourRating: your ? Number(your.rating) : null,
         yourStatus: lib?.status ?? null,
+        reviews: await (async () => {
+          const reviewRows = await tx.reviews.findMany({
+            where: { book_id: params.id, deleted_at: null },
+            orderBy: { created_at: 'desc' },
+            take: 50,
+          })
+          const reviewIds = reviewRows.map((r) => r.id)
+          const likes = reviewIds.length
+            ? await tx.likes.findMany({ where: { review_id: { in: reviewIds } } })
+            : []
+          const commentRows = reviewIds.length
+            ? await tx.comments.findMany({
+                where: { review_id: { in: reviewIds } },
+                orderBy: { created_at: 'asc' },
+              })
+            : []
+          const reviews: ReviewView[] = reviewRows.map((r) => ({
+            id: r.id,
+            user_id: r.user_id,
+            rating: Number(r.rating),
+            title: r.title,
+            content: r.content,
+            created_at: r.created_at.toISOString(),
+            likesCount: likes.filter((l) => l.review_id === r.id).length,
+            likedByMe: likes.some((l) => l.review_id === r.id && l.user_id === claims.sub),
+            comments: commentRows
+              .filter((c) => c.review_id === r.id)
+              .map((c) => ({
+                id: c.id,
+                user_id: c.user_id,
+                content: c.content,
+                created_at: c.created_at.toISOString(),
+              })),
+          }))
+          return reviews
+        })(),
       }
     },
   )
@@ -85,6 +122,11 @@ export default async function BookDetailPage({ params }: { params: { id: string 
         </div>
 
         <BookActions bookId={book.id} yourRating={yourRating} yourStatus={yourStatus} />
+
+        <section className="mt-8">
+          <h2 className="mb-4 text-xl font-bold text-gray-900">Ulasan</h2>
+          <ReviewsSection reviews={reviews} me={claims.sub} />
+        </section>
 
         <div className="flex gap-6">
           <div className="flex-shrink-0 w-48">

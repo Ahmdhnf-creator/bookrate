@@ -72,3 +72,51 @@ export async function toggleLike(
   })
   return { status: liked ? 'liked' : 'unliked' }
 }
+
+/** Komentar pada review (comments). */
+export async function addComment(
+  reviewId: string,
+  content: string,
+): Promise<{ status: 'saved' | 'unauthenticated' | 'invalid' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  if (!content.trim()) return { status: 'invalid' }
+  await withUserContext(claims, async (tx) => {
+    await tx.comments.create({
+      data: { review_id: reviewId, user_id: claims.sub, content: content.trim().slice(0, 5000) },
+    })
+  })
+  return { status: 'saved' }
+}
+
+/** Hapus komentar sendiri. */
+export async function deleteComment(
+  commentId: string,
+): Promise<{ status: 'deleted' | 'unauthenticated' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  await withUserContext(claims, async (tx) => {
+    await tx.comments.delete({ where: { id: commentId } })
+  })
+  return { status: 'deleted' }
+}
+
+/** Follow/unfollow user (follows, no self). */
+export async function toggleFollow(
+  followingId: string,
+): Promise<{ status: 'following' | 'unfollowed' | 'unauthenticated' | 'invalid' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  if (claims.sub === followingId) return { status: 'invalid' }
+  const following = await withUserContext(claims, async (tx) => {
+    const key = { follower_id_following_id: { follower_id: claims.sub, following_id: followingId } }
+    const existing = await tx.follows.findUnique({ where: key })
+    if (existing) {
+      await tx.follows.delete({ where: key })
+      return false
+    }
+    await tx.follows.create({ data: { follower_id: claims.sub, following_id: followingId } })
+    return true
+  })
+  return { status: following ? 'following' : 'unfollowed' }
+}

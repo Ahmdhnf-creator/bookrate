@@ -137,3 +137,25 @@ model likes {
   @@id([review_id, user_id])
   @@index([user_id])
 }
+
+// public.comments (Gate V2 004). comment pada review. authenticated SELECT+INSERT+DELETE.
+model comments {
+  id         String   @id @default(uuid()) @db.Uuid
+  review_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  content    String
+  created_at DateTime @default(now())
+
+  @@index([review_id])
+  @@index([user_id])
+}
+
+// public.follows (Gate V2 004). follower_id->profiles, following_id->profiles. no self. authenticated SELECT+INSERT+DELETE.
+model follows {
+  follower_id  String   @db.Uuid
+  following_id String   @db.Uuid
+  created_at   DateTime @default(now())
+
+  @@id([follower_id, following_id])
+  @@index([following_id])
+}
