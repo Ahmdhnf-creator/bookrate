@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { createBookFromCandidate, hasAnyIdentifier } from '../app/books/new/actions'
+import { createBookFromCandidate } from '../app/books/new/actions'
+import { hasAnyIdentifier } from '../src/lib/book-id'
 import type { BookCandidate } from '../src/lib/book-search'
 
 const base: BookCandidate = { source: 'google', title: 'T', authors: [], categories: [] }

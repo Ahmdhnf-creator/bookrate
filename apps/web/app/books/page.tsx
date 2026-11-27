@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
 
@@ -23,75 +24,38 @@ export default async function BooksPage() {
 
   const claims = session
 
-  const bookTags = await withUserContext(claims, async (tx) => {
-    return tx.book_tags.findMany({
-      orderBy: { created_at: 'desc' },
-      take: 20,
-    })
+  // `/books` membaca `public.books` (bukan `book_tags`).
+  const books = await withUserContext(claims, async (tx) => {
+    return tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 20 })
   })
-
-  async function deleteBookTag(formData: FormData) {
-    const id = formData.get('id') as string
-
-    await withUserContext(claims, async (tx) => {
-      return tx.book_tags.delete({
-        where: { id },
-      })
-    })
-  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
       <section className="flex w-full max-w-2xl flex-col items-center justify-center p-6">
         <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-        <p className="mt-4 text-xl text-gray-600">Daftar Tag Buku</p>
+        <p className="mt-4 text-xl text-gray-600">Daftar Buku</p>
         <div className="mt-8 flex flex-col gap-2">
-          {bookTags.map((tag) => (
+          {books.map((book) => (
             <div
-              key={tag.id}
+              key={book.id}
               className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
             >
               <div>
-                <span className="font-medium">{tag.tag_name}</span>
-                <span className="text-sm text-gray-500">{tag.book_id}</span>
+                <span className="font-medium">{book.title}</span>
+                <span className="block text-sm text-gray-500">{book.authors.join(', ')}</span>
               </div>
-              <form action={deleteBookTag} method="POST">
-                <input type="hidden" name="id" value={tag.id} />
-                <button
-                  type="submit"
-                  onClick={() => window.confirm('Yakin ingin menghapus tag ini?')}
-                  className="text-xs text-red-600 hover:text-red-800 font-medium"
-                >
-                  Hapus
-                </button>
-              </form>
+              {book.cover_url ? (
+                <Image
+                  src={book.cover_url}
+                  alt={book.title}
+                  width={32}
+                  height={48}
+                  className="object-cover"
+                />
+              ) : null}
             </div>
           ))}
-          {bookTags.length === 0 && <p className="text-gray-500">Belum ada tag buku.</p>}
-        </div>
-
-        <div className="mt-8 flex flex-col gap-2">
-          <a
-            href="/books/categories"
-            className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
-          >
-            <span className="font-medium">Kategori Buku</span>
-            <span className="text-sm text-gray-500">Lihat semua kategori</span>
-          </a>
-          <a
-            href="/books/goals"
-            className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
-          >
-            <span className="font-medium">Tujuan Membaca</span>
-            <span className="text-sm text-gray-500">Lihat semua tujuan</span>
-          </a>
-          <a
-            href="/books/quotes"
-            className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
-          >
-            <span className="font-medium">Quote Buku</span>
-            <span className="text-sm text-gray-500">Lihat semua quote</span>
-          </a>
+          {books.length === 0 && <p className="text-gray-500">Belum ada buku.</p>}
         </div>
       </section>
     </main>

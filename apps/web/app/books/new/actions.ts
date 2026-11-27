@@ -1,13 +1,10 @@
 'use server'
 
 import { type UserContext, withUserContext } from '@bookrate/db'
+import { hasAnyIdentifier } from '../../../src/lib/book-id'
 import type { BookCandidate } from '../../../src/lib/book-search'
 
 export type CreateBookStatus = 'saved' | 'duplicate' | 'invalid' | 'unauthenticated'
-
-export function hasAnyIdentifier(c: BookCandidate): boolean {
-  return Boolean(c.google_books_id || c.openlibrary_id || c.isbn10 || c.isbn13)
-}
 
 /** INSERT public.books ON CONFLICT DO NOTHING (first-writer-wins); insert-only klien. */
 export async function createBookFromCandidate(
