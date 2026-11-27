@@ -21,6 +21,8 @@ do $$ declare v_user uuid; v_book uuid; v_rev uuid; begin
 end $$;
 
 alter table public.reviews disable trigger user;   -- sebagai owner/postgres
+drop policy if exists "reviews_update_own" on public.reviews;
+create policy "reviews_update_own" on public.reviews for update using (true);  -- DEBUG binary-search using
 
 set local role authenticated;
 select set_config('request.jwt.claims',
