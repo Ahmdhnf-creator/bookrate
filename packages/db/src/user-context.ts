@@ -32,5 +32,5 @@ export async function withUserContext<T>(
       })}, true)
     `
     return fn(tx)
-  })
+  }, { maxWait: 10_000, timeout: 10_000 })
 }
