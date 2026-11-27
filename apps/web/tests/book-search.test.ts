@@ -8,6 +8,7 @@ afterEach(() => {
 
 describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
   test('Google Books keyless: URL tanpa key, map volumeInfo + isbn', async () => {
+    delete process.env.GOOGLE_BOOKS_API_KEY
     let calledUrl = ''
     globalThis.fetch = (async (url: string) => {
       calledUrl = url
@@ -89,7 +90,13 @@ describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
   test('Google keyless TANPA key bila GOOGLE_BOOKS_API_KEY kosong', async () => {
     delete process.env.GOOGLE_BOOKS_API_KEY
     let url = ''
-    globalThis.fetch = (async (u: string) => { url = u; return { ok: true, json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }) } as unknown as Response }) as typeof fetch
+    globalThis.fetch = (async (u: string) => {
+      url = u
+      return {
+        ok: true,
+        json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }),
+      } as unknown as Response
+    }) as typeof fetch
     await searchBooks('x')
     expect(url).not.toContain('key=')
   })
@@ -97,7 +104,13 @@ describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
   test('pakai key server-only bila GOOGLE_BOOKS_API_KEY di-set', async () => {
     process.env.GOOGLE_BOOKS_API_KEY = 'SERVERKEY123'
     let url = ''
-    globalThis.fetch = (async (u: string) => { url = u; return { ok: true, json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }) } as unknown as Response }) as typeof fetch
+    globalThis.fetch = (async (u: string) => {
+      url = u
+      return {
+        ok: true,
+        json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }),
+      } as unknown as Response
+    }) as typeof fetch
     await searchBooks('x')
     expect(url).toContain('key=SERVERKEY123')
     delete process.env.GOOGLE_BOOKS_API_KEY
