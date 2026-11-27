@@ -76,7 +76,7 @@ async function searchOpenLibrary(q: string): Promise<BookCandidate[]> {
         title: (d.title as string) ?? '',
         authors: (d.author_name as string[]) ?? [],
         published_date: d.first_publish_year ? String(d.first_publish_year) : undefined,
-        cover_url: undefined,
+        cover_url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : undefined,
         categories: [],
       }
       return c

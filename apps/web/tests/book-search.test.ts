@@ -115,4 +115,27 @@ describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
     expect(url).toContain('key=SERVERKEY123')
     delete process.env.GOOGLE_BOOKS_API_KEY
   })
+
+  test('Open Library fallback memetakan cover_i -> covers.openlibrary.org', async () => {
+    globalThis.fetch = (async (url: string) => {
+      if (url.includes('googleapis'))
+        return { ok: false, json: async () => ({}) } as unknown as Response
+      return {
+        ok: true,
+        json: async () => ({
+          docs: [
+            {
+              key: '/works/OL1W',
+              title: 'OL',
+              author_name: ['B'],
+              isbn: ['9780000000001'],
+              cover_i: 12345,
+            },
+          ],
+        }),
+      } as unknown as Response
+    }) as typeof fetch
+    const r = await searchBooks('x')
+    expect(r[0].cover_url).toBe('https://covers.openlibrary.org/b/id/12345-M.jpg')
+  })
 })
