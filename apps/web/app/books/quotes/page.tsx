@@ -1,58 +1,59 @@
+import Link from 'next/link'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 
 export default async function QuotesPage() {
   const session = await getUserClaims()
-
-  if (!session) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center p-4">
-        <section className="flex w-full max-w-2xl flex-col items-center justify-center p-6">
-          <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-          <p className="mt-4 text-xl text-gray-600">Silakan login untuk melanjutkan.</p>
-          <a
-            href="/login"
-            className="mt-8 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Login
-          </a>
-        </section>
-      </main>
-    )
-  }
+  if (!session) return null
 
   const claims = session
-
-  const quotes = await withUserContext(claims, async (tx) => {
-    return tx.book_quotes.findMany({
-      orderBy: { created_at: 'desc' },
-    })
-  })
+  const quotes = await withUserContext(claims, async (tx) =>
+    tx.book_quotes.findMany({ orderBy: { created_at: 'desc' } }),
+  )
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <section className="flex w-full max-w-2xl flex-col items-center justify-center p-6">
-        <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-        <p className="mt-4 text-xl text-gray-600">Daftar Quote Buku</p>
-        <div className="mt-8 flex flex-col gap-2">
-          {quotes.map((quote) => (
-            <div
-              key={quote.id}
-              className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
-            >
-              <div>
-                <span className="font-medium">{quote.content}</span>
-                <p className="text-sm text-gray-500">Book ID: {quote.book_id}</p>
-                {quote.page_number && (
-                  <p className="text-sm text-gray-500">Halaman: {quote.page_number}</p>
-                )}
-              </div>
-              <span className="text-sm text-gray-500">{quote.user_id}</span>
-            </div>
-          ))}
-          {quotes.length === 0 && <p className="text-gray-500">Belum ada quote buku.</p>}
+    <section className="mx-auto w-full max-w-3xl px-4 py-8">
+      <header className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Kutipan Buku</h1>
+          <p className="mt-1 text-gray-500">{quotes.length} kutipan</p>
         </div>
-      </section>
-    </main>
+        <Link
+          href="/books/quotes/new"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition"
+        >
+          + Tambah
+        </Link>
+      </header>
+
+      <div className="space-y-3">
+        {quotes.map((quote) => (
+          <Link
+            key={quote.id}
+            href={`/books/quotes/${quote.id}`}
+            className="block rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-50 transition"
+          >
+            <blockquote className="italic text-gray-900">"{quote.content}"</blockquote>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+              <cite>Book ID: {quote.book_id}</cite>
+              {quote.page_number && <span>Halaman: {quote.page_number}</span>}
+              <span>{quote.user_id}</span>
+              <time>{quote.created_at.toLocaleDateString()}</time>
+            </div>
+          </Link>
+        ))}
+        {quotes.length === 0 && (
+          <div className="text-center py-8">
+            <p className="text-gray-500">Belum ada kutipan buku.</p>
+            <Link
+              href="/books/quotes/new"
+              className="mt-3 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"
+            >
+              Tambah kutipan pertama →
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

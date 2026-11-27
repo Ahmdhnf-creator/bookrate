@@ -50,56 +50,65 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <section className="flex w-full max-w-md flex-col items-center justify-center p-6">
-        <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-        <p className="mt-4 text-xl text-gray-600">Login</p>
+    <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
+      <section className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+        <header className="text-center mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">BookRate</h1>
+          <p className="mt-2 text-gray-500">Masuk untuk melanjutkan</p>
+        </header>
 
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-sm text-red-600 border border-red-100">
+          <div
+            className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600 border border-red-100"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="mt-8 flex w-full flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
+        <form onSubmit={handleLogin} className="space-y-5">
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
               Email
             </label>
             <input
               id="email"
               name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="password" className="text-sm font-medium text-gray-700">
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
               Password
             </label>
             <input
               id="password"
               name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            Login
+            {loading ? 'Memproses…' : 'Masuk'}
           </button>
         </form>
 
-        <p className="mt-4 text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-gray-500">
           Belum punya akun? Daftar melalui Supabase Auth dashboard.
         </p>
       </section>

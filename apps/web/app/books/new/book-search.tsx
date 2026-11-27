@@ -1,6 +1,7 @@
 'use client'
 
 import type { UserContext } from '@bookrate/db'
+import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { type BookCandidate, searchBooks } from '../../../src/lib/book-search'
 import { type CreateBookStatus, createBookFromCandidate } from './actions'
@@ -20,7 +21,6 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
   const [message, setMessage] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Debounce 400ms; batalkan request lama.
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current)
     if (!query.trim()) {
@@ -54,10 +54,10 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="q" className="text-sm font-medium text-gray-700">
-          Cari buku (Google Books)
+    <div className="space-y-5">
+      <div>
+        <label htmlFor="q" className="block text-sm font-medium text-gray-700">
+          Cari buku (Google Books / Open Library)
         </label>
         <input
           id="q"
@@ -65,44 +65,63 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Judul, penulis, atau ISBN…"
-          className="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
       </div>
 
-      {loading && <p className="text-sm text-gray-500">Mencari…</p>}
+      {loading && <p className="text-sm text-gray-500 animate-pulse">Mencari…</p>}
       {message && <p className="text-sm text-green-700">{message}</p>}
 
-      <ul className="flex flex-col gap-2">
+      <div className="space-y-2">
         {results.map((c) => {
           const key = c.google_books_id ?? c.openlibrary_id ?? c.isbn13 ?? c.isbn10 ?? c.title
           const busy = saving === (c.google_books_id ?? c.openlibrary_id ?? c.isbn13 ?? null)
           return (
-            <li
+            <div
               key={key}
-              className="flex items-center justify-between gap-3 rounded border border-gray-200 bg-gray-50 p-3"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 hover:bg-gray-50 transition"
             >
-              <div className="min-w-0">
-                <span className="block truncate font-medium">{c.title}</span>
-                <span className="block truncate text-sm text-gray-500">
+              {c.cover_url && (
+                <Image
+                  src={c.cover_url}
+                  alt={c.title}
+                  width={48}
+                  height={72}
+                  className="flex-shrink-0 rounded object-cover shadow-sm"
+                />
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-gray-900 truncate">{c.title}</p>
+                <p className="text-sm text-gray-500 truncate">
                   {c.authors.join(', ') || 'Penulis tidak diketahui'}
                   {c.published_date ? ` · ${c.published_date}` : ''}
-                </span>
+                </p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {c.categories.slice(0, 3).map((cat) => (
+                    <span
+                      key={cat}
+                      className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+                    >
+                      {cat}
+                    </span>
+                  ))}
+                </div>
               </div>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => save(c)}
-                className="shrink-0 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="flex-shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition"
               >
                 {busy ? 'Menyimpan…' : 'Simpan'}
               </button>
-            </li>
+            </div>
           )
         })}
-      </ul>
+      </div>
 
       {!loading && query.trim() && results.length === 0 && (
-        <p className="text-sm text-gray-500">Tidak ada hasil.</p>
+        <p className="text-center text-sm text-gray-500 py-4">Tidak ada hasil untuk "{query}".</p>
       )}
     </div>
   )
