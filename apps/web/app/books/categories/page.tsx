@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import EmptyState from '../../../src/components/empty-state'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 
@@ -41,7 +42,7 @@ export default async function CategoriesPage() {
         ))}
         {categories.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-500">Belum ada kategori buku.</p>
+            <EmptyState message="Belum ada kategori buku." />
             <Link
               href="/books/categories/new"
               className="mt-3 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"

@@ -1,4 +1,5 @@
 import BookCard from '../../../src/components/book-card'
+import EmptyState from '../../../src/components/empty-state'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 
@@ -36,7 +37,7 @@ export default async function BookListsPage() {
         <p className="mt-1 text-gray-500">Koleksi kurasi dari tag kamu</p>
       </header>
       {lists.length === 0 ? (
-        <p className="text-gray-500">Belum ada Book Lists. Tag buku kamu.</p>
+        <EmptyState message="Belum ada Book Lists." hint="Tag buku kamu." />
       ) : (
         lists.map((l) => (
           <div key={l.name} className="mb-8">

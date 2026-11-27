@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import EmptyState from '../../../src/components/empty-state'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 
@@ -44,7 +45,11 @@ export default async function GoalsPage() {
         ))}
         {goals.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-500">Belum ada tujuan membaca.</p>
+            <EmptyState
+              message="Belum ada tujuan membaca."
+              actionLabel="Buat tujuan"
+              actionHref="/books/goals/new"
+            />
             <Link
               href="/books/goals/new"
               className="mt-3 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"
