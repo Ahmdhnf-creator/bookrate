@@ -26,7 +26,11 @@ function pickIsbn(
 
 async function searchGoogle(q: string): Promise<BookCandidate[]> {
   // Keyless (PRD FR-03): TIDAK ada API secret di client; TIDAK ada proxy MVP.
-  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=20`
+  // Keyless default; opsional server-only key (GOOGLE_BOOKS_API_KEY) untuk kuota harian Google.
+  // File ini hanya dipakai server-side (server action); JANGAN impor key di komponen client.
+  const key = process.env.GOOGLE_BOOKS_API_KEY
+  const keyParam = key ? `&key=${encodeURIComponent(key)}` : ''
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=20${keyParam}`
   const res = await fetch(url)
   if (!res.ok) return []
   const data = (await res.json()) as {

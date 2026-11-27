@@ -3,7 +3,8 @@
 import type { UserContext } from '@bookrate/db'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { type BookCandidate, searchBooks } from '../../../src/lib/book-search'
+import type { BookCandidate } from '../../../src/lib/book-search'
+import { searchBooksServer } from './search'
 import { type CreateBookStatus, createBookFromCandidate } from './actions'
 
 const STATUS_TEXT: Record<CreateBookStatus, string> = {
@@ -30,7 +31,7 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
     }
     setLoading(true)
     timer.current = setTimeout(() => {
-      searchBooks(query.trim())
+      searchBooksServer(query.trim())
         .then((r) => setResults(r))
         .catch(() => setResults([]))
         .finally(() => setLoading(false))
