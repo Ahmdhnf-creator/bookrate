@@ -60,3 +60,22 @@ model book_quotes {
   @@index([book_id])
   @@index([user_id])
 }
+
+
+// Prisma: `public.books` (db/scripts/002). Insert-only klien; `books_has_identifier`.
+model books {
+  id              String    @id @default(uuid()) @db.Uuid
+  google_books_id String?   @unique
+  openlibrary_id  String?
+  isbn10          String?   @unique
+  isbn13          String?   @unique
+  title           String
+  authors         String[]  @default([])
+  description     String?
+  publisher       String?
+  published_date  String?
+  cover_url       String?
+  categories      String[]  @default([])
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @default(now())
+}

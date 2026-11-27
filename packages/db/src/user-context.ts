@@ -23,14 +23,17 @@ export async function withUserContext<T>(
     tx: Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$use' | '$extends'>,
   ) => Promise<T>,
 ): Promise<T> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SET LOCAL ROLE authenticated`
-    await tx.$executeRaw`
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SET LOCAL ROLE authenticated`
+      await tx.$executeRaw`
       SELECT set_config('request.jwt.claims', ${JSON.stringify({
         sub: claims.sub,
         role: claims.role,
       })}, true)
     `
-    return fn(tx)
-  }, { maxWait: 10_000, timeout: 10_000 })
+      return fn(tx)
+    },
+    { maxWait: 10_000, timeout: 10_000 },
+  )
 }
