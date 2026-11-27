@@ -5,6 +5,7 @@ const LINKS = [
   { href: '/books', label: 'Daftar Buku' },
   { href: '/books/new', label: 'Tambah' },
   { href: '/books/library', label: 'My Library' },
+  { href: '/books/lists', label: 'Book Lists' },
   { href: '/books/categories', label: 'Kategori' },
   { href: '/books/goals', label: 'Goal' },
   { href: '/books/quotes', label: 'Kutipan' },

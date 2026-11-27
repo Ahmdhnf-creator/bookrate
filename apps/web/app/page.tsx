@@ -1,6 +1,7 @@
 import BookCard from '../src/components/book-card'
 import SearchBar from '../src/components/search-bar'
 import { withUserContext } from '../src/lib/db'
+import { quoteOfTheDay } from '../src/lib/quote'
 import { getUserClaims } from '../src/lib/supabase'
 import { searchBooksServer } from './books/new/search'
 
@@ -20,6 +21,14 @@ export default async function HomePage() {
         tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 10 }),
       ).catch(() => [])
     : []
+
+  const quoteOfDay = session
+    ? await withUserContext(session, (tx) =>
+        tx.book_quotes.findMany({ orderBy: { created_at: 'desc' } }),
+      )
+        .then((qs) => quoteOfTheDay(qs))
+        .catch(() => null)
+    : null
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10">

@@ -7,12 +7,12 @@ import { searchBooksServer } from './new/search'
 export default async function BooksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string; sort?: string }>
 }) {
   const session = await getUserClaims()
   if (!session) return null
 
-  const { q } = await searchParams
+  const { q, sort } = await searchParams
   const query = q?.trim()
 
   // `/books` membaca `public.books` (koleksi) + `books` Google live saat mencari.
@@ -26,9 +26,27 @@ export default async function BooksPage({
       published_date: b.published_date,
     }))
   } else {
-    const stored = await withUserContext(session, (tx) =>
-      tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 60 }),
-    ).catch(() => [])
+    const stored = await withUserContext(session, async (tx) => {
+      const list = await tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 60 })
+      if (sort === 'popular') {
+        const counts = await tx.reviews.groupBy({
+          by: ['book_id'],
+          where: { deleted_at: null },
+          _count: true,
+        })
+        const cmap = new Map(counts.map((c) => [c.book_id, c._count]))
+        list.sort((a, b) => (cmap.get(b.id) ?? 0) - (cmap.get(a.id) ?? 0))
+      } else if (sort === 'evaluated') {
+        const latest = await tx.reviews.groupBy({
+          by: ['book_id'],
+          where: { deleted_at: null },
+          _max: { updated_at: true },
+        })
+        const lmap = new Map(latest.map((c) => [c.book_id, c._max.updated_at?.getTime() ?? 0]))
+        list.sort((a, b) => (lmap.get(b.id) ?? 0) - (lmap.get(a.id) ?? 0))
+      }
+      return list
+    }).catch(() => [])
     cards = stored.map((b) => ({
       id: b.id,
       title: b.title,
@@ -60,6 +78,26 @@ export default async function BooksPage({
 
       <div className="mb-6 max-w-2xl">
         <SearchBar defaultValue={query ?? ''} />
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <a
+          href="/books?sort=popular"
+          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+        >
+          Most Popular
+        </a>
+        <a
+          href="/books?sort=evaluated"
+          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+        >
+          Last Evaluated
+        </a>
+        <a
+          href="/books/lists"
+          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+        >
+          Book Lists
+        </a>
       </div>
       <div className="mb-4">
         <a
