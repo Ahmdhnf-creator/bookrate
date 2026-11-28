@@ -69,15 +69,7 @@ export default async function HomePage() {
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {picks.slice(0, 10).map((b, i) => (
-            <BookCard
-              key={b.google_books_id ?? b.openlibrary_id ?? i}
-              book={{
-                title: b.title,
-                authors: b.authors,
-                cover_url: b.cover_url,
-                published_date: b.published_date,
-              }}
-            />
+            <OpenBookCard key={b.google_books_id ?? b.openlibrary_id ?? i} candidate={b} />
           ))}
         </div>
       </section>
@@ -87,15 +79,7 @@ export default async function HomePage() {
         <h2 className="mb-4 text-xl font-bold text-gray-900">Recommend</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {recommend.slice(0, 5).map((b, i) => (
-            <BookCard
-              key={`rec-${b.google_books_id ?? b.openlibrary_id ?? i}`}
-              book={{
-                title: b.title,
-                authors: b.authors,
-                cover_url: b.cover_url,
-                published_date: b.published_date,
-              }}
-            />
+            <OpenBookCard key={`rec-${b.google_books_id ?? b.openlibrary_id ?? i}`} candidate={b} />
           ))}
         </div>
       </section>
