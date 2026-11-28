@@ -6,24 +6,27 @@ import BookActions from './book-actions'
 import FavoriteButton from './favorite-button'
 import ReviewsSection, { type ReviewView } from './reviews-section'
 
-export default async function BookDetailPage({ params }: { params: { id: string } }) {
+export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getUserClaims()
   if (!session) return null
+
+  // Next.js 16: params adalah Promise -> harus await.
+  const { id } = await params
 
   const claims = session
   const { book, avgRating, ratingCount, yourRating, yourStatus, reviews, favorited } =
     await withUserContext(claims, async (tx) => {
-      const book = await tx.books.findUnique({ where: { id: params.id } })
+      const book = await tx.books.findUnique({ where: { id: id } })
       const agg = await tx.reviews.aggregate({
-        where: { book_id: params.id, deleted_at: null },
+        where: { book_id: id, deleted_at: null },
         _avg: { rating: true },
         _count: true,
       })
       const your = await tx.reviews.findFirst({
-        where: { book_id: params.id, user_id: claims.sub, deleted_at: null },
+        where: { book_id: id, user_id: claims.sub, deleted_at: null },
       })
       const lib = await tx.library_entries.findUnique({
-        where: { user_id_book_id: { user_id: claims.sub, book_id: params.id } },
+        where: { user_id_book_id: { user_id: claims.sub, book_id: id } },
       })
       return {
         book,
@@ -33,11 +36,11 @@ export default async function BookDetailPage({ params }: { params: { id: string 
         yourStatus: lib?.status ?? null,
         favorited:
           (await tx.book_favorites
-            .findUnique({ where: { user_id_book_id: { user_id: claims.sub, book_id: params.id } } })
+            .findUnique({ where: { user_id_book_id: { user_id: claims.sub, book_id: id } } })
             .catch(() => null)) != null,
         reviews: await (async () => {
           const reviewRows = await tx.reviews.findMany({
-            where: { book_id: params.id, deleted_at: null },
+            where: { book_id: id, deleted_at: null },
             orderBy: { created_at: 'desc' },
             take: 50,
           })
