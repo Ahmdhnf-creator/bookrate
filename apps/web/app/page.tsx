@@ -1,5 +1,4 @@
 import BookCard from '../src/components/book-card'
-import HowItWorks from '../src/components/how-it-works'
 import OpenBookCard from '../src/components/open-book-card'
 import SearchBar from '../src/components/search-bar'
 import { withUserContext } from '../src/lib/db'
@@ -59,8 +58,6 @@ export default async function HomePage() {
           </p>
         )}
       </section>
-
-      <HowItWorks />
 
       {/* Editor's Picks / Terkini dari Google Books */}
       <section className="mb-10">
