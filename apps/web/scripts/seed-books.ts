@@ -14,26 +14,27 @@ async function main() {
     }
     for (const b of results.slice(0, 8)) {
       if (!b.title) continue
-      // public.books `books_has_identifier`. prisma as postgres bypass RLS. conflict -> skip.
-      const ok = await prisma.books
-        .create({
-          data: {
-            google_books_id: b.google_books_id ?? null,
-            openlibrary_id: b.openlibrary_id ?? null,
-            isbn10: b.isbn10 ?? null,
-            isbn13: b.isbn13 ?? null,
-            title: b.title,
-            authors: b.authors ?? [],
-            description: b.description ?? null,
-            publisher: b.publisher ?? null,
-            published_date: b.published_date ?? null,
-            cover_url: b.cover_url ?? null,
-            categories: b.categories ?? [],
-          },
-        })
-        .then(() => true)
-        .catch(() => false)
-      if (ok) added++
+      // public.books `books_has_identifier`. ON CONFLICT DO NOTHING. arrays di-stringify jadi PG array literal.
+      const pgArr = (xs: string[]) =>
+        `{${xs.map((x) => `"${x.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')}}`
+      const r = await prisma
+        .$executeRawUnsafe(
+          `insert into public.books (google_books_id, openlibrary_id, isbn10, isbn13, title, authors, description, publisher, published_date, cover_url, categories)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict do nothing`,
+          b.google_books_id ?? null,
+          b.openlibrary_id ?? null,
+          b.isbn10 ?? null,
+          b.isbn13 ?? null,
+          b.title,
+          pgArr(b.authors ?? []),
+          b.description ?? null,
+          b.publisher ?? null,
+          b.published_date ?? null,
+          b.cover_url ?? null,
+          pgArr(b.categories ?? []),
+        )
+        .catch(() => 0)
+      added += Number(r) || 0
     }
   }
   console.log('seed inserted (approx):', added)
