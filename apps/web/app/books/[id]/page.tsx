@@ -89,11 +89,6 @@ export default async function BookDetailPage({ params }: { params: { id: string 
     )
   }
 
-  async function deleteBook(formData: FormData) {
-    const id = formData.get('id') as string
-    await withUserContext(claims, async (tx) => tx.books.delete({ where: { id } }))
-  }
-
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-8">
       <Link
