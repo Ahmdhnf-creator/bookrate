@@ -12,7 +12,7 @@ export type BookCardData = {
 
 export default function BookCard({ book }: { book: BookCardData }) {
   const inner = (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border-0 shadow-sm bg-white shadow-sm transition hover:shadow-md">
       <div className="relative aspect-[2/3] w-full bg-gray-100">
         {book.cover_url ? (
           <Image

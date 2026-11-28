@@ -40,7 +40,7 @@ export default function ProfileForm({
           id="display_name"
           name="display_name"
           defaultValue={display_name ?? ''}
-          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
         />
       </div>
       <div>
@@ -54,7 +54,7 @@ export default function ProfileForm({
           minLength={3}
           maxLength={30}
           defaultValue={username}
-          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
         />
       </div>
       <div>
@@ -74,7 +74,7 @@ export default function ProfileForm({
           placeholder="https://…/foto.jpg"
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
-          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
         />
       </div>
       <button

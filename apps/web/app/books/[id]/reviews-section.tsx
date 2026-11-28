@@ -41,7 +41,7 @@ function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
   const [text, setText] = useState('')
 
   return (
-    <article className="rounded-2xl border border-gray-200 bg-white p-4">
+    <article className="rounded-2xl border-0 shadow-sm bg-white p-4">
       <div className="flex items-center justify-between text-sm text-gray-500">
         <span>★ {review.rating.toFixed(1)}</span>
         <span>{new Date(review.created_at).toLocaleDateString()}</span>
@@ -116,7 +116,7 @@ function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Tulis komentar…"
-              className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+              className="flex-1 rounded border-0 px-2 py-1 text-sm"
             />
             <button type="submit" className="rounded bg-gray-800 px-3 py-1 text-sm text-white">
               Komentar

@@ -32,7 +32,7 @@ export default async function CategoriesPage() {
           <Link
             key={category.id}
             href={`/books/categories/${category.id}`}
-            className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-3 hover:bg-gray-50 transition"
+            className="flex items-center justify-between rounded-2xl border-0 shadow-sm bg-white p-3 hover:bg-gray-50 transition"
           >
             <div>
               <span className="font-medium text-gray-900">{category.name}</span>

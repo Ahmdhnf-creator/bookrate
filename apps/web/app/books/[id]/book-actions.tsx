@@ -22,7 +22,7 @@ export default function BookActions({
   const [pending, start] = useTransition()
 
   return (
-    <div className="space-y-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+    <div className="space-y-4 rounded-2xl border-0 shadow-sm bg-gray-50 p-4">
       {/* Rating */}
       <div>
         <p className="text-sm font-medium text-gray-700">
@@ -39,7 +39,7 @@ export default function BookActions({
                   await rateBook(bookId, v)
                 })
               }
-              className={`rounded px-2 py-1 text-xs ${yourRating === v ? 'bg-accent text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
+              className={`rounded px-2 py-1 text-xs ${yourRating === v ? 'bg-accent text-white' : 'bg-white border-0 hover:bg-gray-100'}`}
             >
               {v}
             </button>
@@ -62,7 +62,7 @@ export default function BookActions({
                   await setLibraryStatus(bookId, s)
                 })
               }
-              className={`rounded px-3 py-1.5 text-sm ${yourStatus === s ? 'bg-accent text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
+              className={`rounded px-3 py-1.5 text-sm ${yourStatus === s ? 'bg-accent text-white' : 'bg-white border-0 hover:bg-gray-100'}`}
             >
               {STATUS_LABEL[s]}
             </button>

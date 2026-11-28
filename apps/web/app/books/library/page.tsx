@@ -35,21 +35,18 @@ export default async function LibraryPage({
         <p className="mt-1 text-gray-500">{entries.length} buku</p>
       </header>
       <nav className="mb-4 flex gap-2 text-sm">
-        <a
-          href="/books/library"
-          className="rounded border border-gray-300 px-3 py-1.5 hover:bg-gray-50"
-        >
+        <a href="/books/library" className="rounded border-0 px-3 py-1.5 hover:bg-gray-50">
           All my books
         </a>
         <a
           href="/books/library?status=WANT_TO_READ"
-          className="rounded border border-gray-300 px-3 py-1.5 hover:bg-gray-50"
+          className="rounded border-0 px-3 py-1.5 hover:bg-gray-50"
         >
           Want to Read
         </a>
         <a
           href="/books/library?status=FINISHED"
-          className="rounded border border-gray-300 px-3 py-1.5 hover:bg-gray-50"
+          className="rounded border-0 px-3 py-1.5 hover:bg-gray-50"
         >
           Read
         </a>

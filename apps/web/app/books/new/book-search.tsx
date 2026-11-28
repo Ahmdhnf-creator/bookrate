@@ -66,7 +66,7 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Judul, penulis, atau ISBN…"
-          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+          className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
         />
       </div>
 
@@ -80,7 +80,7 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
           return (
             <div
               key={key}
-              className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 hover:bg-gray-50 transition"
+              className="flex items-center gap-3 rounded-2xl border-0 shadow-sm bg-white p-3 hover:bg-gray-50 transition"
             >
               {c.cover_url && (
                 <Image

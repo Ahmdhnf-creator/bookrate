@@ -155,7 +155,7 @@ export default function AvatarUpload({
             type="button"
             disabled={busy}
             onClick={startCamera}
-            className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-2xl border-0 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             📷 Ambil dari Kamera
           </button>
@@ -163,7 +163,7 @@ export default function AvatarUpload({
             type="button"
             disabled={busy}
             onClick={() => galleryRef.current?.click()}
-            className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-2xl border-0 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             🖼️ Upload dari Galeri
           </button>
@@ -191,7 +191,7 @@ export default function AvatarUpload({
             <button
               type="button"
               onClick={stopCamera}
-              className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+              className="rounded-2xl border-0 px-3 py-1.5 text-sm hover:bg-gray-50"
             >
               Batal kamera
             </button>

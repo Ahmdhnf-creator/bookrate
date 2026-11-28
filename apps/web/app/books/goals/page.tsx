@@ -32,7 +32,7 @@ export default async function GoalsPage() {
           <Link
             key={goal.id}
             href={`/books/goals/${goal.id}`}
-            className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-4 hover:bg-gray-50 transition"
+            className="flex items-center justify-between rounded-2xl border-0 shadow-sm bg-white p-4 hover:bg-gray-50 transition"
           >
             <div>
               <p className="font-medium text-gray-900">

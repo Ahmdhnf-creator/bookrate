@@ -81,20 +81,17 @@ export default async function BooksPage({
       <div className="mb-4 flex flex-wrap gap-2">
         <a
           href="/books?sort=popular"
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+          className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50"
         >
           Most Popular
         </a>
         <a
           href="/books?sort=evaluated"
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+          className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50"
         >
           Last Evaluated
         </a>
-        <a
-          href="/books/lists"
-          className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-        >
+        <a href="/books/lists" className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50">
           Book Lists
         </a>
       </div>

@@ -51,7 +51,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
-      <section className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+      <section className="w-full max-w-md rounded-xl border-0 shadow-sm bg-white p-8 shadow-sm">
         <header className="text-center mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">BookRate</h1>
           <p className="mt-2 text-gray-500">Masuk untuk melanjutkan</p>
@@ -79,7 +79,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
             />
           </div>
 
@@ -95,7 +95,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
             />
           </div>
 

@@ -32,7 +32,7 @@ export default async function QuotesPage() {
           <Link
             key={quote.id}
             href={`/books/quotes/${quote.id}`}
-            className="block rounded-2xl border border-gray-200 bg-white p-4 hover:bg-gray-50 transition"
+            className="block rounded-2xl border-0 shadow-sm bg-white p-4 hover:bg-gray-50 transition"
           >
             <blockquote className="italic text-gray-900">"{quote.content}"</blockquote>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
