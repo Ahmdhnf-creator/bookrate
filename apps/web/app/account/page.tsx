@@ -132,12 +132,12 @@ export default async function AccountPage() {
             <p className="text-sm text-gray-600">{data.profile.display_name}</p>
           )}
           <div className="mt-2 flex gap-5 text-sm">
-            <span>
+            <a href="/account/followers" className="hover:underline">
               <b>{data.followers}</b> <span className="text-gray-500">pengikut</span>
-            </span>
-            <span>
+            </a>
+            <a href="/account/following" className="hover:underline">
               <b>{data.following}</b> <span className="text-gray-500">diikuti</span>
-            </span>
+            </a>
           </div>
           {data.profile?.bio && <p className="mt-2 text-sm text-gray-600">{data.profile.bio}</p>}
         </div>
