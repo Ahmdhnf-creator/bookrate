@@ -120,3 +120,15 @@ p.subtitle {
 .button.secondary:hover {
   opacity: 0.9;
 }
+
+/* outline tipis khusus input pencarian (diminta user; sisanya tetap no-outline) */
+input[type="search"],
+input#q {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+input[type="search"]:focus,
+input#q:focus { border-color: var(--color-accent); }
