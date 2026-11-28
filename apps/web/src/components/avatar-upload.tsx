@@ -36,13 +36,25 @@ export default function AvatarUpload({
     if (!supabase) throw new Error('Supabase client tidak tersedia')
     const ext = name.split('.').pop() ?? 'jpg'
     const path = `${Date.now()}.${ext}`
-    const { error: upErr } = await supabase.storage
-      .from('avatars')
-      .upload(path, file, { upsert: true, contentType: type })
-    if (upErr) throw upErr
-    const { data } = supabase.storage.from('avatars').getPublicUrl(path)
-    setPreview(data.publicUrl)
-    onUploaded?.(data.publicUrl)
+    try {
+      const { error: upErr } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { upsert: true, contentType: type })
+      if (upErr) throw upErr
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+      setPreview(data.publicUrl)
+      onUploaded?.(data.publicUrl)
+    } catch {
+      // fallback: base64 data-URL (tanpa Supabase Storage) -> simpan ke profiles.avatar_url.
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(new Error('read failed'))
+        reader.readAsDataURL(file)
+      })
+      setPreview(dataUrl)
+      onUploaded?.(dataUrl)
+    }
   }
 
   // === KAMERA in-app ===
