@@ -1,6 +1,5 @@
 import BookCard from '../../src/components/book-card'
 import EmptyState from '../../src/components/empty-state'
-import PageHeader from '../../src/components/page-header'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
 
@@ -20,7 +19,7 @@ export default async function AccountPage() {
       orderBy: { created_at: 'desc' },
       take: 50,
     })
-    // favorit (book_favorites) — aman kalau tabel belum ada
+    const profile = await tx.profiles.findUnique({ where: { id: session.sub } }).catch(() => null)
     let favorites: { book_id: string }[] = []
     try {
       favorites = await tx.book_favorites.findMany({ where: { user_id: session.sub } })
@@ -42,8 +41,8 @@ export default async function AccountPage() {
         .filter((b): b is NonNullable<typeof b> => b != null)
         .map((b) => [b.id, b]),
     )
-    return { library, myReviews, favorites, books }
-  }).catch(() => ({ library: [], myReviews: [], favorites: [], books: new Map() }))
+    return { library, myReviews, favorites, books, profile }
+  }).catch(() => ({ library: [], myReviews: [], favorites: [], books: new Map(), profile: null }))
 
   const card = (id: string) => {
     const b = data.books.get(id)
@@ -65,7 +64,34 @@ export default async function AccountPage() {
 
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-8">
-      <PageHeader title="My Akun" subtitle={session.sub} />
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          {data.profile?.avatar_url ? (
+            // biome-ignore lint/performance/noImgElement: avatar_url arbitrary host
+            <img
+              src={data.profile?.avatar_url}
+              alt={data.profile?.display_name ?? data.profile?.username ?? 'avatar'}
+              className="h-14 w-14 rounded-full object-cover"
+            />
+          ) : (
+            <div className="h-14 w-14 rounded-full bg-gray-200" aria-hidden="true" />
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {data.profile?.display_name ?? data.profile?.username ?? 'My Akun'}
+            </h1>
+            {data.profile?.username && (
+              <p className="text-sm text-gray-500">@{data.profile.username}</p>
+            )}
+          </div>
+        </div>
+        <a
+          href="/account/edit"
+          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+        >
+          Edit profil
+        </a>
+      </div>
 
       {/* Riwayat dibaca */}
       <Section title="Riwayat Dibaca" count={readHistory.length}>

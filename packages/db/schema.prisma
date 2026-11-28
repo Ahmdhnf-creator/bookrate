@@ -169,3 +169,19 @@ model book_favorites {
   @@id([user_id, book_id])
   @@index([book_id])
 }
+
+// public.profiles (Gate V2 002). profil user; authenticated SELECT + UPDATE own. trigger handle_new_user insert.
+model profiles {
+  id          String   @id @db.Uuid
+  username    String   @unique
+  display_name String?
+  bio         String?
+  avatar_url  String?
+  cover_url   String?
+  join_date   DateTime @default(now())
+  favorite_genres String[] @default([])
+  created_at  DateTime @default(now())
+  updated_at  DateTime @default(now())
+
+  @@map("profiles")
+}
