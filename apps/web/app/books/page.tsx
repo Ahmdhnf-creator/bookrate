@@ -79,19 +79,13 @@ export default async function BooksPage({
         <SearchBar defaultValue={query ?? ''} />
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
-        <a
-          href="/books?sort=popular"
-          className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50"
-        >
+        <a href="/books?sort=popular" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
           Most Popular
         </a>
-        <a
-          href="/books?sort=evaluated"
-          className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50"
-        >
+        <a href="/books?sort=evaluated" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
           Last Evaluated
         </a>
-        <a href="/books/lists" className="rounded border-0 px-3 py-1.5 text-sm hover:bg-gray-50">
+        <a href="/books/lists" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
           Book Lists
         </a>
       </div>

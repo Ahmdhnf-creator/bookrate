@@ -6,7 +6,7 @@ const LINKS = [{ href: '/account', label: 'My Akun' }]
 
 export default function NavBar() {
   return (
-    <nav className="sticky top-0 z-10 border-b border-gray-200 bg-white/90 backdrop-blur">
+    <nav className="sticky top-0 z-10   bg-white/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
         <a href="/" className="text-lg font-bold tracking-tight text-gray-900">
           BookRate

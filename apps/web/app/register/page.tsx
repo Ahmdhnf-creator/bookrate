@@ -42,7 +42,7 @@ export default function RegisterPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
-      <section className="w-full max-w-md rounded-xl border-0 shadow-sm bg-white p-8 shadow-sm">
+      <section className="w-full max-w-md rounded-xl  shadow-sm bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold text-gray-900">Buat akun BookRate</h1>
         {error && (
           <div className="mt-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600" role="alert">
@@ -58,7 +58,7 @@ export default function RegisterPage() {
               id="nickname"
               name="nickname"
               required
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -70,7 +70,7 @@ export default function RegisterPage() {
               name="username"
               minLength={3}
               maxLength={30}
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -82,7 +82,7 @@ export default function RegisterPage() {
               name="avatar_url"
               type="url"
               placeholder="https://…/foto.jpg"
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -95,7 +95,7 @@ export default function RegisterPage() {
               type="email"
               autoComplete="email"
               required
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -109,7 +109,7 @@ export default function RegisterPage() {
               autoComplete="new-password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
             />
           </div>
           <button

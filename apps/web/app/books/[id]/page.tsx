@@ -212,7 +212,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
               )}
             </dl>
 
-            <p className="pt-4 border-t border-gray-200 text-xs text-gray-400">
+            <p className="pt-4   text-xs text-gray-400">
               Katalog `public.books` insert-only — kamu bisa tambah; tidak bisa edit/hapus. Rating &
               library kamu terpisah.
             </p>

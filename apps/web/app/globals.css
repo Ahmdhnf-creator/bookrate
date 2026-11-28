@@ -40,9 +40,11 @@
 }
 
 * {
-  border-color: hsl(var(--border));
-  border-width: 1px;
+  border-width: 0;
+  outline: none;
 }
+*:focus { outline: none; }
+*:focus-visible { outline: none; }
 
 body {
   background-color: var(--color-background);

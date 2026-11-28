@@ -51,17 +51,14 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
-      <section className="w-full max-w-md rounded-xl border-0 shadow-sm bg-white p-8 shadow-sm">
+      <section className="w-full max-w-md rounded-xl  shadow-sm bg-white p-8 shadow-sm">
         <header className="text-center mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">BookRate</h1>
           <p className="mt-2 text-gray-500">Masuk untuk melanjutkan</p>
         </header>
 
         {error && (
-          <div
-            className="mb-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600 border border-red-100"
-            role="alert"
-          >
+          <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600  " role="alert">
             {error}
           </div>
         )}
@@ -79,7 +76,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm    focus:"
             />
           </div>
 
@@ -95,14 +92,14 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-2xl border-0 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm    focus:"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-2xl bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="w-full rounded-2xl bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent/90     disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             {loading ? 'Memproses…' : 'Masuk'}
           </button>

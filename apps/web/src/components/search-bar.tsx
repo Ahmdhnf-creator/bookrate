@@ -26,7 +26,7 @@ export default function SearchBar({
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
         aria-label="Cari buku"
-        className="w-full rounded-2xl border-0 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent"
+        className="w-full rounded-2xl  px-4 py-3 text-sm focus:   "
       />
       <button
         type="submit"
