@@ -109,7 +109,11 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-500">
-          Belum punya akun? Daftar melalui Supabase Auth dashboard.
+          Belum punya akun?{' '}
+          <a href="/register" className="text-blue-600 hover:underline">
+            Buat akun
+          </a>
+          .
         </p>
       </section>
     </main>
