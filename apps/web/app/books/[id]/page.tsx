@@ -84,7 +84,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
         <p className="mt-2 text-gray-500">Buku dengan ID tersebut tidak ada di koleksi.</p>
         <Link
           href="/books"
-          className="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"
+          className="mt-4 inline-block text-sm font-medium text-accent hover:text-accent"
         >
           ← Kembali ke daftar
         </Link>
@@ -96,7 +96,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
     <section className="mx-auto w-full max-w-2xl px-4 py-8">
       <Link
         href="/books"
-        className="mb-4 inline-flex items-center text-sm text-gray-500 hover:text-blue-600"
+        className="mb-4 inline-flex items-center text-sm text-gray-500 hover:text-accent"
       >
         ← Kembali
       </Link>
@@ -140,10 +140,10 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
                 alt={book.title}
                 width={192}
                 height={288}
-                className="rounded-lg shadow-md object-cover"
+                className="rounded-2xl shadow-md object-cover"
               />
             ) : (
-              <div className="aspect-[2/3] rounded-lg bg-gray-100 flex items-center justify-center">
+              <div className="aspect-[2/3] rounded-2xl bg-gray-100 flex items-center justify-center">
                 <svg
                   className="h-24 w-24 text-gray-300"
                   fill="none"
@@ -202,7 +202,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
                     {book.categories.map((c) => (
                       <span
                         key={c}
-                        className="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
+                        className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent"
                       >
                         {c}
                       </span>

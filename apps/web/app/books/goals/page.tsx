@@ -21,7 +21,7 @@ export default async function GoalsPage() {
         </div>
         <Link
           href="/books/goals/new"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition"
+          className="rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 transition"
         >
           + Tambah
         </Link>
@@ -32,7 +32,7 @@ export default async function GoalsPage() {
           <Link
             key={goal.id}
             href={`/books/goals/${goal.id}`}
-            className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-50 transition"
+            className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-4 hover:bg-gray-50 transition"
           >
             <div>
               <p className="font-medium text-gray-900">
@@ -52,7 +52,7 @@ export default async function GoalsPage() {
             />
             <Link
               href="/books/goals/new"
-              className="mt-3 inline-block text-sm font-medium text-blue-600 hover:text-blue-700"
+              className="mt-3 inline-block text-sm font-medium text-accent hover:text-accent"
             >
               Buat tujuan baru →
             </Link>

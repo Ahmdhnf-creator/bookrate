@@ -41,7 +41,7 @@ function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
   const [text, setText] = useState('')
 
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-4">
+    <article className="rounded-2xl border border-gray-200 bg-white p-4">
       <div className="flex items-center justify-between text-sm text-gray-500">
         <span>★ {review.rating.toFixed(1)}</span>
         <span>{new Date(review.created_at).toLocaleDateString()}</span>

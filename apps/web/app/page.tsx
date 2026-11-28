@@ -51,7 +51,7 @@ export default async function HomePage() {
         </div>
         {!session && (
           <p className="mt-3 text-sm text-gray-500">
-            <a href="/login" className="text-blue-600 hover:underline">
+            <a href="/login" className="text-accent hover:underline">
               Login
             </a>{' '}
             untuk menyimpan koleksi & membaca.
@@ -63,7 +63,7 @@ export default async function HomePage() {
       <section className="mb-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">Booming</h2>
-          <a href="/books?q=subject:fiction" className="text-sm text-blue-600 hover:underline">
+          <a href="/books?q=subject:fiction" className="text-sm text-accent hover:underline">
             See All
           </a>
         </div>
@@ -105,14 +105,14 @@ export default async function HomePage() {
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">Koleksi Kamu</h2>
-            <a href="/books" className="text-sm text-blue-600 hover:underline">
+            <a href="/books" className="text-sm text-accent hover:underline">
               Semua buku
             </a>
           </div>
           {collection.length === 0 ? (
             <p className="text-gray-500">
               Belum ada buku.{' '}
-              <a href="/books/new" className="text-blue-600 hover:underline">
+              <a href="/books/new" className="text-accent hover:underline">
                 Tambah dari Google Books
               </a>
               .

@@ -126,7 +126,7 @@ export default async function AccountPage() {
             </h1>
             <a
               href="/account/edit"
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+              className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
             >
               Edit profil
             </a>
@@ -177,7 +177,7 @@ export default async function AccountPage() {
                   <a
                     key={r.id}
                     href={`/books/${r.book_id}`}
-                    className="block rounded-lg border border-gray-200 bg-white p-3 hover:bg-gray-50"
+                    className="block rounded-2xl border border-gray-200 bg-white p-3 hover:bg-gray-50"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm">★ {Number(r.rating).toFixed(1)}</span>
@@ -207,7 +207,7 @@ export default async function AccountPage() {
                 {data.myComments.map((c) => (
                   <p
                     key={c.id}
-                    className="rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-700"
+                    className="rounded-2xl border border-gray-200 bg-white p-3 text-sm text-gray-700"
                   >
                     {c.content}
                   </p>

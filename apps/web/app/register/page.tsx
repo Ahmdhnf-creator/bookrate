@@ -45,7 +45,7 @@ export default function RegisterPage() {
       <section className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold text-gray-900">Buat akun BookRate</h1>
         {error && (
-          <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600" role="alert">
+          <div className="mt-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600" role="alert">
             {error}
           </div>
         )}
@@ -58,7 +58,7 @@ export default function RegisterPage() {
               id="nickname"
               name="nickname"
               required
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -70,7 +70,7 @@ export default function RegisterPage() {
               name="username"
               minLength={3}
               maxLength={30}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -82,7 +82,7 @@ export default function RegisterPage() {
               name="avatar_url"
               type="url"
               placeholder="https://…/foto.jpg"
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -95,7 +95,7 @@ export default function RegisterPage() {
               type="email"
               autoComplete="email"
               required
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -109,19 +109,19 @@ export default function RegisterPage() {
               autoComplete="new-password"
               required
               minLength={6}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-2xl bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-50"
           >
             {loading ? 'Memproses…' : 'Buat akun'}
           </button>
         </form>
         <p className="mt-4 text-center text-sm text-gray-500">
-          <a href="/login" className="text-blue-600 hover:underline">
+          <a href="/login" className="text-accent hover:underline">
             Sudah punya akun? Masuk
           </a>
         </p>

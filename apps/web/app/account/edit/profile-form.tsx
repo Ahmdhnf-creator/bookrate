@@ -40,7 +40,7 @@ export default function ProfileForm({
           id="display_name"
           name="display_name"
           defaultValue={display_name ?? ''}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
         />
       </div>
       <div>
@@ -54,7 +54,7 @@ export default function ProfileForm({
           minLength={3}
           maxLength={30}
           defaultValue={username}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
         />
       </div>
       <div>
@@ -74,13 +74,13 @@ export default function ProfileForm({
           placeholder="https://…/foto.jpg"
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-2xl border border-gray-300 px-3 py-2 text-sm"
         />
       </div>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        className="rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-50"
       >
         Simpan Perubahan
       </button>

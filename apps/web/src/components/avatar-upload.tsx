@@ -155,7 +155,7 @@ export default function AvatarUpload({
             type="button"
             disabled={busy}
             onClick={startCamera}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             📷 Ambil dari Kamera
           </button>
@@ -163,7 +163,7 @@ export default function AvatarUpload({
             type="button"
             disabled={busy}
             onClick={() => galleryRef.current?.click()}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             🖼️ Upload dari Galeri
           </button>
@@ -173,20 +173,25 @@ export default function AvatarUpload({
       {/* KAMERA in-app */}
       {cameraOn && (
         <div className="space-y-2">
-          <video ref={videoRef} playsInline muted className="w-full max-w-sm rounded-lg bg-black" />
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            className="w-full max-w-sm rounded-2xl bg-black"
+          />
           <div className="flex gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={snap}
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-2xl bg-accent px-3 py-1.5 text-sm text-white hover:bg-accent/90 disabled:opacity-50"
             >
               Jepret
             </button>
             <button
               type="button"
               onClick={stopCamera}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+              className="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
             >
               Batal kamera
             </button>

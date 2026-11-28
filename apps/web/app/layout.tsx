@@ -13,7 +13,7 @@ export default async function RootLayout({ children }: React.PropsWithChildren) 
 
   return (
     <html lang="id">
-      <body className="min-h-screen bg-white text-gray-900 antialiased">
+      <body className="min-h-screen antialiased">
         {session ? <NavBar /> : null}
         {children}
       </body>

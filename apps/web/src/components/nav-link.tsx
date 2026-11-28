@@ -13,8 +13,8 @@ export default function NavLink({ href, children }: { href: string; children: Re
       aria-current={active ? 'page' : undefined}
       className={
         active
-          ? 'rounded px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50'
-          : 'rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-gray-50'
+          ? 'rounded px-3 py-1.5 text-sm font-medium text-accent bg-accent/10'
+          : 'rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-accent hover:bg-gray-50'
       }
     >
       {children}

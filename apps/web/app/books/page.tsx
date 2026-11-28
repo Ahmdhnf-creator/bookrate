@@ -101,7 +101,7 @@ export default async function BooksPage({
       <div className="mb-4">
         <a
           href="/books/new"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90"
         >
           + Tambah ke Koleksi
         </a>

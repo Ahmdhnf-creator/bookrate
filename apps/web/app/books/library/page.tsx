@@ -71,7 +71,7 @@ export default async function LibraryPage({
       {entries.length === 0 && (
         <p className="text-center text-gray-500 py-12">
           Belum ada buku.{' '}
-          <a href="/books" className="text-blue-600 hover:underline">
+          <a href="/books" className="text-accent hover:underline">
             Cari buku
           </a>
           .
