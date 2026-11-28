@@ -69,7 +69,7 @@ export default async function BooksPage({
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Daftar Buku</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Katalog Buku</h1>
         <p className="mt-1 text-gray-500">
           {query ? `Hasil pencarian "${query}"` : 'Koleksi kamu + terkini Google Books'}
         </p>

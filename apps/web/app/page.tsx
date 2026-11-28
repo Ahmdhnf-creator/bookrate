@@ -24,10 +24,19 @@ export default async function HomePage() {
     recommend = []
   }
 
+  // Koleksi kamu = library_entries kamu (bukan katalog bersama public.books!).
   const collection = session
-    ? await withUserContext(session, (tx) =>
-        tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 10 }),
-      ).catch(() => [])
+    ? await withUserContext(session, async (tx) => {
+        const lib = await tx.library_entries.findMany({
+          where: { user_id: session.sub },
+          orderBy: { updated_at: 'desc' },
+          take: 10,
+        })
+        const books = await Promise.all(
+          lib.map((l) => tx.books.findUnique({ where: { id: l.book_id } }).catch(() => null)),
+        )
+        return books.filter((b): b is NonNullable<typeof b> => b != null)
+      }).catch(() => [])
     : []
 
   const quoteOfDay = session
