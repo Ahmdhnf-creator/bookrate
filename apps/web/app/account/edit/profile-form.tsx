@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import AvatarUpload from '../../../src/components/avatar-upload'
 import { updateProfile } from '../actions'
 
 export default function ProfileForm({
@@ -14,6 +15,7 @@ export default function ProfileForm({
 }) {
   const [pending, start] = useTransition()
   const [msg, setMsg] = useState<string | null>(null)
+  const [avatarUrl, setAvatarUrl] = useState(avatar_url ?? '')
   return (
     <form
       action={(fd) =>
@@ -57,23 +59,23 @@ export default function ProfileForm({
       </div>
       <div>
         <label htmlFor="avatar_url" className="block text-sm font-medium text-gray-700">
-          Foto profil (URL gambar)
+          Foto profil
+        </label>
+        <div className="mt-1">
+          <AvatarUpload currentUrl={avatarUrl} onUploaded={(u) => setAvatarUrl(u)} />
+        </div>
+        <label htmlFor="avatar_url" className="mt-2 block text-xs text-gray-500">
+          atau isi URL gambar
         </label>
         <input
           id="avatar_url"
           name="avatar_url"
           type="url"
           placeholder="https://…/foto.jpg"
-          defaultValue={avatar_url ?? ''}
+          value={avatarUrl}
+          onChange={(e) => setAvatarUrl(e.target.value)}
           className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
-        {avatar_url && (
-          <img
-            src={avatar_url}
-            alt="preview"
-            className="mt-2 h-16 w-16 rounded-full object-cover"
-          />
-        )}
       </div>
       <button
         type="submit"
