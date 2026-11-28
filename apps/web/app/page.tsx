@@ -1,5 +1,6 @@
 import BookCard from '../src/components/book-card'
 import HowItWorks from '../src/components/how-it-works'
+import OpenBookCard from '../src/components/open-book-card'
 import SearchBar from '../src/components/search-bar'
 import { withUserContext } from '../src/lib/db'
 import { quoteOfTheDay } from '../src/lib/quote'

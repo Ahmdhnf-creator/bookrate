@@ -39,8 +39,8 @@ export default async function AccountPage() {
           [...bookIds].map((id) => tx.books.findUnique({ where: { id } }).catch(() => null)),
         )
       )
-        .filter((b) => b != null)
-        .map((b) => [b!.id, b!]),
+        .filter((b): b is NonNullable<typeof b> => b != null)
+        .map((b) => [b.id, b]),
     )
     return { library, myReviews, favorites, books }
   }).catch(() => ({ library: [], myReviews: [], favorites: [], books: new Map() }))

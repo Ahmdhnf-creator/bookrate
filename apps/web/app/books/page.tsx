@@ -1,5 +1,6 @@
 import BookCard, { type BookCardData } from '../../src/components/book-card'
 import EmptyState from '../../src/components/empty-state'
+import OpenBookCard from '../../src/components/open-book-card'
 import SearchBar from '../../src/components/search-bar'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
@@ -18,14 +19,11 @@ export default async function BooksPage({
 
   // `/books` membaca `public.books` (koleksi) + `books` Google live saat mencari.
   let cards: BookCardData[]
+  let liveCards: import('../../src/lib/book-search').BookCandidate[] = []
   if (query) {
     const results = await searchBooksServer(query).catch(() => [])
-    cards = results.map((b) => ({
-      title: b.title,
-      authors: b.authors,
-      cover_url: b.cover_url,
-      published_date: b.published_date,
-    }))
+    cards = []
+    liveCards = results
   } else {
     const stored = await withUserContext(session, async (tx) => {
       const list = await tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 60 })
