@@ -111,6 +111,9 @@ export default async function BooksPage({
         {cards.map((c, i) => (
           <BookCard key={c.id ?? `${c.title}-${i}`} book={c} />
         ))}
+        {liveCards.map((c, i) => (
+          <OpenBookCard key={`live-${c.google_books_id ?? c.openlibrary_id ?? i}`} candidate={c} />
+        ))}
       </div>
       {cards.length === 0 && (
         <p className="text-center text-gray-500 py-12">Tidak ada hasil. Coba kata kunci lain.</p>
