@@ -3,21 +3,25 @@ import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 import { followForm } from './follow-form'
 
-type Tab = 'dibaca' | 'booklist' | 'ulasan'
+type ReviewLite = {
+  id: string
+  book_id: string
+  rating: number
+  title: string | null
+  content: string | null
+}
 
 export default async function PublicProfilePage({
   params,
   searchParams,
 }: {
   params: Promise<{ username: string }>
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ section?: string }>
 }) {
   const session = await getUserClaims()
   if (!session) return null
   const { username } = await params
-  const { tab: tabParam } = await searchParams
-  const tab: Tab =
-    tabParam === 'booklist' ? 'booklist' : tabParam === 'ulasan' ? 'ulasan' : 'dibaca'
+  const { section } = await searchParams // null = semua section sejajar; set = hanya itu memenuhi
 
   const data = await withUserContext(session, async (tx) => {
     const profile = await tx.profiles.findFirst({ where: { username } }).catch(() => null)
@@ -31,7 +35,7 @@ export default async function PublicProfilePage({
           where: { follower_id_following_id: { follower_id: session.sub, following_id: id } },
         })
         .catch(() => null)) != null
-    const reviews = await tx.reviews
+    const reviewsRaw = await tx.reviews
       .findMany({
         where: { user_id: id, deleted_at: null },
         orderBy: { created_at: 'desc' },
@@ -56,6 +60,13 @@ export default async function PublicProfilePage({
         .filter((b): b is NonNullable<typeof b> => b != null)
         .map((b) => [b.id, b]),
     )
+    const reviews: ReviewLite[] = reviewsRaw.map((r) => ({
+      id: r.id,
+      book_id: r.book_id,
+      rating: Number(r.rating),
+      title: r.title,
+      content: r.content,
+    }))
     return { profile, followers, following, iFollow, reviews, read, wantToRead, books }
   }).catch(() => null)
 
@@ -67,7 +78,6 @@ export default async function PublicProfilePage({
     )
   const { profile, followers, following, iFollow, reviews, read, wantToRead, books } = data
   const isMe = profile.id === session.sub
-  const readCount = read.length
 
   const renderGrid = (items: { id: string; book_id: string }[]) => (
     <div className="grid grid-cols-3 gap-1 sm:gap-3">
@@ -91,8 +101,8 @@ export default async function PublicProfilePage({
 
   return (
     <section className="mx-auto w-full max-w-[935px] px-4 py-8">
-      {/* header Instagram-style */}
-      <header className="flex items-start gap-8 border-b-0 pb-8">
+      {/* header */}
+      <header className="flex items-start gap-8 pb-8">
         {profile.avatar_url ? (
           // biome-ignore lint/performance/noImgElement: arbitrary avatar host
           <img
@@ -109,7 +119,7 @@ export default async function PublicProfilePage({
             {isMe ? (
               <a
                 href="/account/edit"
-                className="rounded-lg bg-gray-100 px-4 py-1.5 text-sm font-medium hover:bg-gray-200"
+                className="rounded-2xl bg-gray-100 px-4 py-1.5 text-sm font-medium hover:bg-gray-200"
               >
                 Edit profil
               </a>
@@ -118,17 +128,16 @@ export default async function PublicProfilePage({
                 <input type="hidden" name="id" value={profile.id} />
                 <button
                   type="submit"
-                  className="rounded-lg bg-accent px-4 py-1.5 text-sm font-medium text-white"
+                  className="rounded-2xl bg-accent px-4 py-1.5 text-sm font-medium text-white"
                 >
                   {iFollow ? 'Unfollow' : 'Follow'}
                 </button>
               </form>
             )}
           </div>
-          {/* stats */}
           <ul className="flex gap-8 text-sm">
             <li>
-              <b>{readCount}</b> dibaca
+              <b>{read.length}</b> dibaca
             </li>
             <li>
               <a href={`/users/${profile.username}/followers`} className="hover:underline">
@@ -150,54 +159,89 @@ export default async function PublicProfilePage({
         </div>
       </header>
 
-      {/* tabs Instagram-style */}
-      <nav className="flex justify-center gap-12 border-t py-3 text-sm uppercase tracking-wide">
+      {/* nav kategori */}
+      <nav className="flex flex-wrap justify-center gap-4 border-t py-3 text-sm">
         <a
           href={`/users/${profile.username}`}
-          className={tab === 'dibaca' ? 'text-gray-900 font-semibold' : 'text-gray-400'}
+          className={!section ? 'font-semibold text-gray-900' : 'text-gray-400'}
+        >
+          Semua
+        </a>
+        <a
+          href={`/users/${profile.username}?section=dibaca`}
+          className={section === 'dibaca' ? 'font-semibold text-gray-900' : 'text-gray-400'}
         >
           Buku Dibaca
         </a>
         <a
-          href={`/users/${profile.username}?tab=booklist`}
-          className={tab === 'booklist' ? 'text-gray-900 font-semibold' : 'text-gray-400'}
+          href={`/users/${profile.username}?section=booklist`}
+          className={section === 'booklist' ? 'font-semibold text-gray-900' : 'text-gray-400'}
         >
           Book List
         </a>
         <a
-          href={`/users/${profile.username}?tab=ulasan`}
-          className={tab === 'ulasan' ? 'text-gray-900 font-semibold' : 'text-gray-400'}
+          href={`/users/${profile.username}?section=ulasan`}
+          className={section === 'ulasan' ? 'font-semibold text-gray-900' : 'text-gray-400'}
         >
           Ulasan
         </a>
       </nav>
 
-      {/* content 3-col grid */}
-      {tab === 'dibaca' && renderGrid(read)}
-      {tab === 'booklist' && renderGrid(wantToRead)}
-      {tab === 'ulasan' && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {reviews.map((r) => (
-            <a
-              key={r.id}
-              href={`/books/${r.book_id}`}
-              className="rounded-2xl bg-white p-3 shadow-sm hover:bg-gray-50"
-            >
-              <span className="text-amber-500">★ {Number(r.rating).toFixed(1)}</span>{' '}
-              {r.title ?? ''}
-              <p className="text-sm text-gray-600 line-clamp-2">{r.content ?? ''}</p>
-            </a>
-          ))}
-          {reviews.length === 0 && (
-            <p className="text-gray-500 py-8 text-center">Belum ada ulasan.</p>
+      {/* semua kategori sejajar berdampingan; klik header -> hanya kategori itu memenuhi */}
+      {(!section || section === 'ulasan') && (
+        <section className="mt-6">
+          <a
+            href={`/users/${profile.username}?section=ulasan`}
+            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
+          >
+            Ulasan <span className="text-sm text-gray-400">({reviews.length})</span>
+          </a>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {reviews.map((r) => (
+              <a
+                key={r.id}
+                href={`/books/${r.book_id}`}
+                className="rounded-2xl bg-white p-3 shadow-sm hover:bg-gray-50"
+              >
+                <span className="text-amber-500">★ {r.rating.toFixed(1)}</span> {r.title ?? ''}
+                <p className="text-sm text-gray-600 line-clamp-2">{r.content ?? ''}</p>
+              </a>
+            ))}
+            {reviews.length === 0 && <p className="text-gray-500 py-4">Belum ada ulasan.</p>}
+          </div>
+        </section>
+      )}
+
+      {(!section || section === 'dibaca') && (
+        <section className="mt-6">
+          <a
+            href={`/users/${profile.username}?section=dibaca`}
+            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
+          >
+            Buku Dibaca <span className="text-sm text-gray-400">({read.length})</span>
+          </a>
+          {read.length === 0 ? (
+            <p className="text-gray-500 py-4">Kosong / tidak publik.</p>
+          ) : (
+            renderGrid(read)
           )}
-        </div>
+        </section>
       )}
-      {tab === 'dibaca' && read.length === 0 && (
-        <p className="text-gray-500 py-8 text-center">Tidak ada yang publik.</p>
-      )}
-      {tab === 'booklist' && wantToRead.length === 0 && (
-        <p className="text-gray-500 py-8 text-center">Book list kosong / tidak publik.</p>
+
+      {(!section || section === 'booklist') && (
+        <section className="mt-6">
+          <a
+            href={`/users/${profile.username}?section=booklist`}
+            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
+          >
+            Book List <span className="text-sm text-gray-400">({wantToRead.length})</span>
+          </a>
+          {wantToRead.length === 0 ? (
+            <p className="text-gray-500 py-4">Kosong / tidak publik.</p>
+          ) : (
+            renderGrid(wantToRead)
+          )}
+        </section>
       )}
     </section>
   )
