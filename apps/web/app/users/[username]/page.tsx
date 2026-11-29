@@ -80,10 +80,12 @@ export default async function PublicProfilePage({
           <h1 className="text-2xl font-bold text-gray-900">@{profile.username}</h1>
           {profile.display_name && <p className="text-gray-600">{profile.display_name}</p>}
           <div className="mt-2 flex gap-4 text-sm">
-            <b>{followers}</b>
-            <span className="text-gray-500">pengikut</span>
-            <b>{following}</b>
-            <span className="text-gray-500">diikuti</span>
+            <a href={`/users/${profile.username}/followers`} className="hover:underline">
+              <b>{followers}</b> <span className="text-gray-500">pengikut</span>
+            </a>
+            <a href={`/users/${profile.username}/following`} className="hover:underline">
+              <b>{following}</b> <span className="text-gray-500">diikuti</span>
+            </a>
           </div>
         </div>
         {!isMe && (
