@@ -1,7 +1,7 @@
 import BookCard from '../../../src/components/book-card'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
-import { toggleFollow } from '../../books/[id]/review-actions'
+import { followForm } from './follow-form'
 
 export default async function PublicProfilePage({
   params,
@@ -87,11 +87,8 @@ export default async function PublicProfilePage({
           </div>
         </div>
         {!isMe && (
-          <form
-            action={async () => {
-              await toggleFollow(profile.id)
-            }}
-          >
+          <form action={followForm}>
+            <input type="hidden" name="id" value={profile.id} />
             <button
               type="submit"
               className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white"
