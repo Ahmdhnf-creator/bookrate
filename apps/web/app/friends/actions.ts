@@ -60,3 +60,9 @@ export async function acceptFriendForm(formData: FormData): Promise<void> {
 export async function removeFriendForm(formData: FormData): Promise<void> {
   await removeFriend((formData.get('id') as string) ?? '')
 }
+
+/** Teman (a) teman=follow. */
+export async function addFriendForm(formData: FormData): Promise<void> {
+  const { toggleFollow } = await import('../books/[id]/review-actions')
+  await toggleFollow((formData.get('id') as string) ?? '')
+}

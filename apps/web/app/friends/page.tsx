@@ -1,12 +1,6 @@
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
-
-// reuse toggleFollow (follows) — teman = follow (a)
-async function addFriendForm(formData: FormData): Promise<void> {
-  'use server'
-  const { toggleFollow } = await import('../books/[id]/review-actions')
-  await toggleFollow((formData.get('id') as string) ?? '')
-}
+import { addFriendForm } from './actions'
 
 export default async function FriendsPage({
   searchParams,

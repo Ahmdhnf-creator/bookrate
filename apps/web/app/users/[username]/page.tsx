@@ -37,7 +37,7 @@ export default async function PublicProfilePage({
       .findMany({
         where: { user_id: id, visibility: 'PUBLIC' },
         orderBy: { updated_at: 'desc' },
-        take: 20,
+        take: 40,
       })
       .catch(() => [])
     const books = new Map(
@@ -49,7 +49,9 @@ export default async function PublicProfilePage({
         .filter((b): b is NonNullable<typeof b> => b != null)
         .map((b) => [b.id, b]),
     )
-    return { profile, followers, following, iFollow, reviews, library, books }
+    const read = library.filter((l) => l.status === 'FINISHED' || l.status === 'READING') // buku pernah dibaca
+    const wantToRead = library.filter((l) => l.status === 'WANT_TO_READ') // buku mau dibaca
+    return { profile, followers, following, iFollow, reviews, read, wantToRead, books }
   }).catch(() => null)
 
   if (!data)
@@ -58,7 +60,7 @@ export default async function PublicProfilePage({
         <p className="text-gray-500">Pengguna tidak ditemukan.</p>
       </section>
     )
-  const { profile, followers, following, iFollow, reviews, library, books } = data
+  const { profile, followers, following, iFollow, reviews, read, wantToRead, books } = data
   const isMe = profile.id === session.sub
 
   return (
@@ -102,9 +104,9 @@ export default async function PublicProfilePage({
 
       <div className="mt-8 grid gap-8 sm:grid-cols-2">
         <section>
-          <h2 className="mb-3 text-lg font-bold text-gray-900">Buku Pernah Dibaca (publik)</h2>
+          <h2 className="mb-3 text-lg font-bold text-gray-900">Buku Pernah Dibaca</h2>
           <div className="grid grid-cols-2 gap-3">
-            {library.map((l) => {
+            {read.map((l) => {
               const b = books.get(l.book_id)
               return b ? (
                 <BookCard
@@ -120,7 +122,30 @@ export default async function PublicProfilePage({
               ) : null
             })}
           </div>
-          {library.length === 0 && <p className="text-sm text-gray-500">Tidak ada yang publik.</p>}
+          {read.length === 0 && <p className="text-sm text-gray-500">Tidak ada yang publik.</p>}
+        </section>
+        <section>
+          <h2 className="mb-3 text-lg font-bold text-gray-900">Buku Mau Dibaca</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {wantToRead.map((l) => {
+              const b = books.get(l.book_id)
+              return b ? (
+                <BookCard
+                  key={l.id}
+                  book={{
+                    id: b.id,
+                    title: b.title,
+                    authors: b.authors,
+                    cover_url: b.cover_url,
+                    href: `/books/${b.id}`,
+                  }}
+                />
+              ) : null
+            })}
+          </div>
+          {wantToRead.length === 0 && (
+            <p className="text-sm text-gray-500">Tidak ada yang publik.</p>
+          )}
         </section>
         <section>
           <h2 className="mb-3 text-lg font-bold text-gray-900">Rating & Ulasan</h2>
