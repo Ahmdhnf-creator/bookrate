@@ -1,4 +1,11 @@
 import BookCard from '../../src/components/book-card'
+import {
+  IconBookList,
+  IconDibaca,
+  IconFavorit,
+  IconKomentar,
+  IconUlasan,
+} from '../../src/components/icons'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
 
@@ -17,7 +24,8 @@ export default async function AccountPage({
 }) {
   const session = await getUserClaims()
   if (!session) return null
-  const { section } = await searchParams // null = semua sejajar; set = hanya itu memenuhi
+  const { section: sectionParam } = await searchParams
+  const section = sectionParam ?? 'dibaca' // section-only; bukan semua
 
   const data = await withUserContext(session, async (tx) => {
     const profile = await tx.profiles.findUnique({ where: { id: session.sub } }).catch(() => null)
@@ -149,40 +157,47 @@ export default async function AccountPage({
         </div>
       </header>
 
-      {/* nav kategori */}
-      <nav className="flex flex-wrap justify-center gap-4 border-t py-3 text-sm">
-        <a href="/account" className={!section ? 'font-semibold text-gray-900' : 'text-gray-400'}>
-          Semua
-        </a>
+      {/* nav kategori ikon */}
+      <nav className="flex flex-wrap justify-center gap-6 border-t py-4">
         <a
           href="/account?section=dibaca"
-          className={section === 'dibaca' ? 'font-semibold text-gray-900' : 'text-gray-400'}
+          aria-label="Buku Dibaca"
+          title="Buku Dibaca"
+          className={section === 'dibaca' ? 'text-gray-900' : 'text-gray-400'}
         >
-          Buku Dibaca
+          <IconDibaca className="h-6 w-6" />
         </a>
         <a
           href="/account?section=booklist"
-          className={section === 'booklist' ? 'font-semibold text-gray-900' : 'text-gray-400'}
+          aria-label="Book List"
+          title="Book List"
+          className={section === 'booklist' ? 'text-gray-900' : 'text-gray-400'}
         >
-          Book List
-        </a>
-        <a
-          href="/account?section=favorit"
-          className={section === 'favorit' ? 'font-semibold text-gray-900' : 'text-gray-400'}
-        >
-          Favorit
+          <IconBookList className="h-6 w-6" />
         </a>
         <a
           href="/account?section=ulasan"
-          className={section === 'ulasan' ? 'font-semibold text-gray-900' : 'text-gray-400'}
+          aria-label="Ulasan"
+          title="Ulasan"
+          className={section === 'ulasan' ? 'text-gray-900' : 'text-gray-400'}
         >
-          Ulasan
+          <IconUlasan className="h-6 w-6" />
+        </a>
+        <a
+          href="/account?section=favorit"
+          aria-label="Favorit"
+          title="Favorit"
+          className={section === 'favorit' ? 'text-gray-900' : 'text-gray-400'}
+        >
+          <IconFavorit className="h-6 w-6" />
         </a>
         <a
           href="/account?section=komentar"
-          className={section === 'komentar' ? 'font-semibold text-gray-900' : 'text-gray-400'}
+          aria-label="Komentar"
+          title="Komentar"
+          className={section === 'komentar' ? 'text-gray-900' : 'text-gray-400'}
         >
-          Komentar
+          <IconKomentar className="h-6 w-6" />
         </a>
       </nav>
 
