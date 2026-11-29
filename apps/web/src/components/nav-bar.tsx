@@ -2,7 +2,10 @@ import { signOut } from './nav-actions'
 import NavLink from './nav-link'
 
 // Navbar ringan: BookRate + My Akun + Logout. (Data pribadi di profil.)
-const LINKS = [{ href: '/account', label: 'My Akun' }]
+const LINKS = [
+  { href: '/friends', label: 'Teman' },
+  { href: '/account', label: 'My Akun' },
+]
 
 export default function NavBar() {
   return (

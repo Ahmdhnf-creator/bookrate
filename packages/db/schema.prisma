@@ -185,3 +185,19 @@ model profiles {
 
   @@map("profiles")
 }
+
+// public.friendships (mutual, status). authenticated own. PK(requester,addressee) no-self.
+enum friendship_status {
+  pending
+  accepted
+}
+
+model friendships {
+  requester_id String            @db.Uuid
+  addressee_id String            @db.Uuid
+  status       friendship_status @default(pending)
+  created_at   DateTime          @default(now())
+
+  @@id([requester_id, addressee_id])
+  @@index([addressee_id])
+}
