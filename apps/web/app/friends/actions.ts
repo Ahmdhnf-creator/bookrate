@@ -49,3 +49,14 @@ export async function removeFriend(otherId: string): Promise<{ status: string }>
   revalidatePath('/friends')
   return { status: 'removed' }
 }
+
+// --- form-data variants (server action form action, hidden id) ---
+export async function requestFriendForm(formData: FormData): Promise<void> {
+  await requestFriend((formData.get('id') as string) ?? '')
+}
+export async function acceptFriendForm(formData: FormData): Promise<void> {
+  await acceptFriend((formData.get('id') as string) ?? '')
+}
+export async function removeFriendForm(formData: FormData): Promise<void> {
+  await removeFriend((formData.get('id') as string) ?? '')
+}

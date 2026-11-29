@@ -1,6 +1,6 @@
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
-import { acceptFriend, removeFriend, requestFriend } from './actions'
+import { acceptFriendForm, removeFriendForm, requestFriendForm } from './actions'
 
 export default async function FriendsPage({
   searchParams,
@@ -68,11 +68,8 @@ export default async function FriendsPage({
             {incoming.map((u) => (
               <div key={u.id} className="flex items-center justify-between rounded-xl bg-white p-2">
                 <span>@{u.username}</span>
-                <form
-                  action={async () => {
-                    await acceptFriend(u.id)
-                  }}
-                >
+                <form action={acceptFriendForm}>
+                  <input type="hidden" name="id" value={u.id} />
                   <button
                     type="submit"
                     className="rounded-xl bg-accent px-3 py-1.5 text-sm text-white"
@@ -117,11 +114,8 @@ export default async function FriendsPage({
               >
                 @{u.username}
               </a>
-              <form
-                action={async () => {
-                  await requestFriend(u.id)
-                }}
-              >
+              <form action={requestFriendForm}>
+                <input type="hidden" name="id" value={u.id} />
                 <button
                   type="submit"
                   className="rounded-xl bg-accent px-3 py-1.5 text-sm text-white"
@@ -159,11 +153,8 @@ export default async function FriendsPage({
                 )}
                 <span className="font-medium text-gray-900">@{u.username}</span>
               </a>
-              <form
-                action={async () => {
-                  await removeFriend(u.id)
-                }}
-              >
+              <form action={removeFriendForm}>
+                <input type="hidden" name="id" value={u.id} />
                 <button type="submit" className="text-sm text-red-500 hover:underline">
                   Hapus
                 </button>
