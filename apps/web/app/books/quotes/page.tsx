@@ -39,7 +39,7 @@ export default async function QuotesPage() {
               <cite>Book ID: {quote.book_id}</cite>
               {quote.page_number && <span>Halaman: {quote.page_number}</span>}
               <span>{quote.user_id}</span>
-              <time>{quote.created_at.toLocaleDateString()}</time>
+              <time>{quote.created_at.toISOString().slice(0, 10)}</time>
             </div>
           </Link>
         ))}

@@ -179,7 +179,7 @@ export default async function AccountPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-sm">★ {Number(r.rating).toFixed(1)}</span>
                       <span className="text-xs text-gray-400">
-                        {new Date(r.created_at).toLocaleDateString()}
+                        {new Date(r.created_at).toISOString().slice(0, 10)}
                       </span>
                     </div>
                     {r.title && <p className="font-medium text-gray-900">{r.title}</p>}

@@ -44,7 +44,7 @@ function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
     <article className="rounded-2xl  shadow-sm bg-white p-4">
       <div className="flex items-center justify-between text-sm text-gray-500">
         <span>★ {review.rating.toFixed(1)}</span>
-        <span>{new Date(review.created_at).toLocaleDateString()}</span>
+        <span>{new Date(review.created_at).toISOString().slice(0, 10)}</span>
       </div>
       {review.title && <h4 className="mt-1 font-semibold text-gray-900">{review.title}</h4>}
       {review.content && <p className="mt-1 text-gray-700 whitespace-pre-wrap">{review.content}</p>}
