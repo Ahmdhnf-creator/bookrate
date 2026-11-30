@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import NavBar from '../src/components/nav-bar'
+import Navbar from '../src/components/navbar'
 import { getUserClaims } from '../src/lib/supabase'
 import './globals.css'
 
@@ -14,7 +14,7 @@ export default async function RootLayout({ children }: React.PropsWithChildren) 
   return (
     <html lang="id">
       <body className="min-h-screen antialiased">
-        {session ? <NavBar /> : null}
+        <Navbar />
         {children}
       </body>
     </html>
