@@ -1,7 +1,8 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { addComment, deleteComment, toggleFollow, toggleLike } from './review-actions'
+import { addComment, deleteComment, deleteReview, toggleLike } from './review-actions'
 
 export type ReviewView = {
   id: string
@@ -35,6 +36,7 @@ export default function ReviewsSection({
 
 function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
   const [pending, start] = useTransition()
+  const router = useRouter()
   const [liked, setLiked] = useState(review.likedByMe)
   const [count, setCount] = useState(review.likesCount)
   const [comments, setComments] = useState(review.comments)
@@ -48,6 +50,21 @@ function ReviewCard({ review, me }: { review: ReviewView; me: string | null }) {
       </div>
       {review.title && <h4 className="mt-1 font-semibold text-gray-900">{review.title}</h4>}
       {review.content && <p className="mt-1 text-gray-700 whitespace-pre-wrap">{review.content}</p>}
+
+      {me === review.user_id && (
+        <button
+          type="button"
+          disabled={pending}
+          className="mt-2 text-xs text-gray-400 hover:text-red-600 disabled:opacity-50"
+          onClick={() =>
+            start(async () => {
+              if ((await deleteReview(review.id)).status === 'deleted') router.refresh()
+            })
+          }
+        >
+          hapus ulasan
+        </button>
+      )}
 
       <div className="mt-3 flex items-center gap-3">
         <button
