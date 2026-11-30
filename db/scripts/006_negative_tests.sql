@@ -110,7 +110,7 @@ do $$
 declare
   v_a uuid; v_b uuid; v_book1 uuid; v_book2 uuid;
   v_entry_priv uuid; v_entry_pub uuid; v_review uuid;
-  v_book_v1 uuid; v_book_v2 uuid;
+  v_book_v1 uuid; v_book_v2 uuid; v_book_s01 uuid;
   n int;
 begin
   select count(*) into n from public.profiles;
@@ -131,6 +131,9 @@ begin
   insert into public.books (google_books_id, title, authors, description)
   values ('t006-book-v2', 'Buku Uji V2', array['Penulis Uji'], 'Fixture 006')
   returning id into v_book_v2;
+  insert into public.books (google_books_id, title, authors, description)
+  values ('t006-book-s01', 'Buku Uji S01', array['Penulis Uji'], 'Fixture 006')
+  returning id into v_book_s01;
   insert into public.library_entries (user_id, book_id, status, progress, visibility, notes)
   values (v_a, v_book1, 'READING', 10, 'PRIVATE', 'RAHASIA-A')
   returning id into v_entry_priv;
@@ -150,6 +153,7 @@ begin
   perform set_config('t006.review', v_review::text, true);
   perform set_config('t006.book_v1', v_book_v1::text, true);
   perform set_config('t006.book_v2', v_book_v2::text, true);
+  perform set_config('t006.book_s01', v_book_s01::text, true);
 end $$;
 -- ====================================================== SESI A (pemilik data) --
 set local role authenticated;
@@ -314,9 +318,8 @@ select public._t006_expect_true('A15 notifikasi REVIEW_LIKED berstatus read', $s
   where user_id = (current_setting('t006.a', true)::uuid)
     and notification_type = 'REVIEW_LIKED' and read = true
 $sql$);
-select public._t006_expect_pass('A16 soft-delete review sendiri diizinkan', $sql$
-  update public.reviews set deleted_at = now()
-  where id = (current_setting('t006.review', true)::uuid)
+select public._t006_expect_pass('A16 soft-delete review sendiri diizinkan (via fungsi soft_delete_review)', $sql$
+  select public.soft_delete_review((current_setting('t006.review', true)::uuid))
 $sql$);
 select public._t006_expect_true('A17 review terhapus TIDAK terlihat di tabel (soft delete)', $sql$
   select count(*) = 0 from public.reviews
@@ -358,8 +361,19 @@ select public._t006_expect_fail_42501('N03 user_id notifikasi sendiri TIDAK bisa
                 and notification_type = 'REVIEW_LIKED'
               order by created_at limit 1)
 $sql$);
-select public._t006_expect_true('S01 stats publik TANPA koleksi privat (baca=1, sedang=0)', $sql$
-  select books_read = 1 and currently_reading = 0 from public.profile_stats
+-- Catatan: ekspektasi S01 lama "sedang=0" basi — A20 sudah mengubah entry_priv
+-- (READING) menjadi PUBLIC, jadi currently_reading wajib 1 (lihat P06 yang juga
+-- mengasumsikan sedang=1). Untuk tetap Menguji "koleksi privat TIDAK dihitung",
+-- sisipkan entri FINISHED PRIVATE milik A: baca wajib tetap 1 (bila privat ikut
+-- terhitung, books_read jadi 2 dan tes gagal).
+select public._t006_expect_pass('S00 fixture: entri FINISHED PRIVATE milik A (koleksi privat)', $sql$
+  insert into public.library_entries (user_id, book_id, status, progress, visibility)
+  values ((current_setting('t006.a', true)::uuid),
+          (current_setting('t006.book_s01', true)::uuid),
+          'FINISHED', 100, 'PRIVATE')
+$sql$);
+select public._t006_expect_true('S01 stats publik TANPA koleksi privat (baca=1; FINISHED privat tak dihitung; sedang=1)', $sql$
+  select books_read = 1 and currently_reading = 1 from public.profile_stats
   where profile_id = (current_setting('t006.a', true)::uuid)
 $sql$);
 -- ===================================================== SESI V (visibility) --

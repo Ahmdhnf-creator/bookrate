@@ -142,23 +142,20 @@ begin
     $p$;
   end if;
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'public'
-      and tablename = 'reviews'
-      and policyname = 'reviews_update_own'
-  ) then
-    execute $p$
-      create policy "reviews_update_own"
-      on public.reviews
-      for update
-      using (
-        user_id = (select auth.uid())
-        and deleted_at is null
-      )
-      with check (user_id = (select auth.uid()))
-    $p$;
-  end if;
+  -- Drop+create (bukan "if not exists"): policy lama tanpa WITH CHECK harus
+  -- diperbaiki saat skrip dijalankan ulang — tanpa WITH CHECK, soft-delete
+  -- (isi deleted_at) ditolak 42501 karena USING ikut menilai baris baru.
+  execute 'drop policy if exists "reviews_update_own" on public.reviews';
+  execute $p$
+    create policy "reviews_update_own"
+    on public.reviews
+    for update
+    using (
+      user_id = (select auth.uid())
+      and deleted_at is null
+    )
+    with check (user_id = (select auth.uid()))
+  $p$;
 
   -- LIKES
   if not exists (
