@@ -96,6 +96,8 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <PersuasiveSection />
+
         {/* Koleksi kamu */}
         {session && (
           <section>
@@ -131,8 +133,6 @@ export default async function HomePage() {
             )}
           </section>
         )}
-
-        <PersuasiveSection />
       </main>
 
       <Footer />
