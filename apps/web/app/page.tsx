@@ -1,8 +1,8 @@
 import BookCard from '../src/components/book-card'
 import Footer from '../src/components/footer'
+import HeroSection from '../src/components/hero-section'
 import OpenBookCard from '../src/components/open-book-card'
 import PersuasiveSection from '../src/components/persuasive-section'
-import SearchBar from '../src/components/search-bar'
 import { withUserContext } from '../src/lib/db'
 import { quoteOfTheDay } from '../src/lib/quote'
 import { getUserClaims } from '../src/lib/supabase'
@@ -53,23 +53,17 @@ export default async function HomePage() {
     <>
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
         {/* Hero + Search (khas readora) */}
-        <section className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Thousands of books are waiting to be discovered.
-          </h1>
-          <p className="mt-2 text-gray-500">Cari, temukan, dan simpan buku dari Google Books.</p>
-          <div className="mx-auto mt-6 max-w-2xl">
-            <SearchBar />
-          </div>
+        <div className="mb-10">
+          <HeroSection />
           {!session && (
-            <p className="mt-3 text-sm text-gray-500">
+            <p className="mt-3 text-center text-sm text-gray-500">
               <a href="/login" className="text-accent hover:underline">
                 Login
               </a>{' '}
               untuk menyimpan koleksi & membaca.
             </p>
           )}
-        </section>
+        </div>
 
         {/* Editor's Picks / Terkini dari Google Books */}
         <section className="mb-10">
