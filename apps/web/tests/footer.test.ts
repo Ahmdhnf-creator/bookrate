@@ -19,6 +19,11 @@ const REAL_ROUTES = new Set([
   '/login',
   '/register',
   '/users',
+  '/about',
+  '/help',
+  '/contact',
+  '/privacy',
+  '/terms',
 ])
 
 test('Footer: 4 kolom (Brand/Explore/Community/Support) + bottom copyright tahun dinamis', () => {
@@ -40,17 +45,8 @@ test('Footer: hanya link ke route NYATA; tidak ada fake/social/unavailable', () 
   for (const h of hrefs) {
     expect(REAL_ROUTES.has(h)).toBe(true)
   }
-  // tak ada link ke halaman yang belum ada / placeholder
+  // halaman Support kini ada (placeholder); tetap tanpa fake/social
   expect(src).not.toContain('href="#"')
-  expect(src).not.toContain('/about')
-  expect(src).not.toContain('/help')
-  expect(src).not.toContain('/contact')
-  expect(src).not.toContain('/privacy')
-  expect(src).not.toContain('/terms')
-  expect(src).not.toContain('About Us')
-  expect(src).not.toContain('Help Center')
-  expect(src).not.toContain('Privacy Policy')
-  expect(src).not.toContain('Terms of Service')
   // social tak dibuat tanpa URL nyata
   expect(src).not.toMatch(/instagram|twitter|facebook|x\.com/i)
 })

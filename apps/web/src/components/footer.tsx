@@ -56,11 +56,37 @@ export default function Footer() {
           </ul>
         </nav>
 
-        {/* Kolom 4 — Support (tidak ada route nyata; tanpa link palsu) */}
-        <div>
+        {/* Kolom 4 — Support (halaman placeholder; konten nanti diisi) */}
+        <nav aria-label="Support">
           <h3 className="mb-3 font-semibold text-gray-900">Support</h3>
-          <p className="text-gray-500">Bantuan & kebijakan segera hadir.</p>
-        </div>
+          <ul className="space-y-2">
+            <li>
+              <a href="/help" className="hover:text-accent hover:underline">
+                Help Center
+              </a>
+            </li>
+            <li>
+              <a href="/contact" className="hover:text-accent hover:underline">
+                Contact
+              </a>
+            </li>
+            <li>
+              <a href="/privacy" className="hover:text-accent hover:underline">
+                Privacy Policy
+              </a>
+            </li>
+            <li>
+              <a href="/terms" className="hover:text-accent hover:underline">
+                Terms of Service
+              </a>
+            </li>
+            <li>
+              <a href="/about" className="hover:text-accent hover:underline">
+                About Us
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
 
       {/* Bagian paling bawah — copyright + nama + tahun dinamis */}
