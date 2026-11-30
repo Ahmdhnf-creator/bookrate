@@ -1,6 +1,8 @@
 import { withUserContext } from '@bookrate/db'
 import { getUserClaims } from '../lib/supabase'
+import { IconNotifikasi } from './icons'
 import { signOut } from './nav-actions'
+import NotificationCenter from './notification-center'
 
 const NAV_LINKS = [
   { href: '/books?sort=popular', label: 'Most Popular' },
@@ -102,11 +104,26 @@ export default async function Navbar() {
         <div className="flex flex-wrap items-center gap-1 md:gap-2">
           {loggedIn ? (
             <>
+              {/* Notifikasi + aktivitas teman (dropdown CSS-only) */}
+              <details className="relative">
+                <summary className="relative cursor-pointer list-none rounded px-2 py-1.5 text-gray-600 hover:bg-gray-50 hover:text-accent">
+                  <IconNotifikasi className="h-5 w-5" />
+                  {unread > 0 && (
+                    <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-medium text-white">
+                      {unread}
+                    </span>
+                  )}
+                </summary>
+                <div className="absolute right-0 z-20 mt-2">
+                  <NotificationCenter />
+                </div>
+              </details>
+
               <a
                 href="/account"
                 className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent"
               >
-                Profil{unread > 0 ? ` (${unread})` : ''}
+                Profil
               </a>
 
               {/* Teman dropdown (CSS-only) */}

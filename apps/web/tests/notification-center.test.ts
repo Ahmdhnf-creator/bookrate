@@ -34,3 +34,16 @@ test('NotificationCenter: real links + empty states + no BookRate', () => {
   expect(nc).toContain('Belum ada aktivitas')
   expect(nc).not.toContain('BookRate')
 })
+
+const navbar = readFileSync(new URL('../src/components/navbar.tsx', import.meta.url), 'utf8')
+
+test('Navbar: bell icon + NotificationCenter dropdown in right group; Profil badge removed', () => {
+  expect(navbar).toContain('IconNotifikasi')
+  expect(navbar).toContain('<NotificationCenter')
+  expect(navbar).toContain('<details')
+  // badge unread pindah ke bell, Profil plain
+  expect(navbar).toContain('unread > 0')
+  expect(navbar).not.toContain('Profil{unread')
+  // query unread tetap ada di navbar
+  expect(navbar.toLowerCase()).toContain('read = false')
+})
