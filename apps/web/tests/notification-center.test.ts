@@ -47,3 +47,11 @@ test('Navbar: bell icon + NotificationCenter dropdown in right group; Profil bad
   // query unread tetap ada di navbar
   expect(navbar.toLowerCase()).toContain('read = false')
 })
+
+test('NotificationCenter: "lihat" uses joined book_id, NOT review_id (valid /books route)', () => {
+  const norm = nc.toLowerCase().replace(/\s+/g, ' ')
+  expect(norm).toContain('left join public.reviews r on r.id = n.review_id')
+  expect(norm).toContain('r.book_id')
+  expect(nc).toContain('/books/${n.book_id}')
+  expect(nc).not.toContain('/books/${n.review_id}')
+})

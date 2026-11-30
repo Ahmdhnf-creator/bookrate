@@ -7,6 +7,7 @@ type NotifRow = {
   actor_id: string | null
   review_id: string | null
   username: string | null
+  book_id: string | null
   created_at: Date
 }
 
@@ -41,9 +42,11 @@ export default async function NotificationCenter() {
 
   const data = await withUserContext(session, async (tx) => {
     const notifications = await tx.$queryRawUnsafe<NotifRow[]>(
-      `select n.id, n.notification_type, n.actor_id, n.review_id, p.username, n.created_at
+      `select n.id, n.notification_type, n.actor_id, n.review_id, p.username,
+              r.book_id, n.created_at
        from public.notifications n
        left join public.profiles p on p.id = n.actor_id
+       left join public.reviews r on r.id = n.review_id
        where n.user_id = $1
        order by n.created_at desc
        limit 10`,
@@ -86,8 +89,8 @@ export default async function NotificationCenter() {
                 <span className="font-medium text-gray-900">Sistem</span>
               )}{' '}
               {NOTIF_LABELS[n.notification_type] ?? 'memberi notifikasi'}{' '}
-              {n.review_id && (
-                <a href={`/books/${n.review_id}`} className="text-accent hover:underline">
+              {n.book_id && (
+                <a href={`/books/${n.book_id}`} className="text-accent hover:underline">
                   lihat
                 </a>
               )}
