@@ -1,32 +1,51 @@
 import ActivityFeed from '../src/components/activity-feed'
 import BookCard from '../src/components/book-card'
+import BookCarousel from '../src/components/book-carousel'
 import BumiSeries from '../src/components/bumi-series'
 import Footer from '../src/components/footer'
 import HeroSection from '../src/components/hero-section'
-import OpenBookCard from '../src/components/open-book-card'
 import PersuasiveSection from '../src/components/persuasive-section'
 import { withUserContext } from '../src/lib/db'
+import { withPublicContext } from '../src/lib/public-context'
 import { quoteOfTheDay } from '../src/lib/quote'
 import { getUserClaims } from '../src/lib/supabase'
-import { searchBooksServer } from './books/new/search'
+
+type RankedBook = {
+  id: string
+  title: string
+  authors: string[]
+  cover_url: string | null
+}
+
+/**
+ * Ranking dari data penilaian nyata di database (bukan proxy Google Books).
+ * Masih lewat public viewer context → RLS SELECT policy aktif.
+ */
+function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
+  const sql =
+    kind === 'popular'
+      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score
+         from public.books b
+         join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         group by b.id
+         order by score desc, b.title asc
+         limit 12`
+      : `select b.id, b.title, b.authors, b.cover_url, max(r.updated_at) as last_at
+         from public.books b
+         join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         group by b.id
+         order by last_at desc, b.title asc
+         limit 12`
+  return withPublicContext((tx) => tx.$queryRawUnsafe<RankedBook[]>(sql)).catch(() => [])
+}
 
 export default async function HomePage() {
   const session = await getUserClaims()
 
-  // Pilihan editor / terkini dari Google Books (tidak perlu login untuk katalog)
-  let picks: Awaited<ReturnType<typeof searchBooksServer>> = []
-  try {
-    picks = await searchBooksServer('subject:fiction')
-  } catch {
-    picks = []
-  }
-  // Recommend tren & ramai: proxy popularitas (bukan data Google 'trending' resmi).
-  let recommend: Awaited<ReturnType<typeof searchBooksServer>> = []
-  try {
-    recommend = await searchBooksServer('bestseller')
-  } catch {
-    recommend = []
-  }
+  const [mostPopular, lastEvaluated] = await Promise.all([
+    rankedBooks('popular'),
+    rankedBooks('evaluated'),
+  ])
 
   // Koleksi kamu = library_entries kamu (bukan katalog bersama public.books!).
   const collection = session
@@ -51,6 +70,21 @@ export default async function HomePage() {
         .catch(() => null)
     : null
 
+  const cards = (books: RankedBook[]) =>
+    books.map((b) => (
+      <div key={b.id} className="w-32 shrink-0 snap-center sm:w-40">
+        <BookCard
+          book={{
+            id: b.id,
+            title: b.title,
+            authors: b.authors,
+            cover_url: b.cover_url,
+            href: `/books/${b.id}`,
+          }}
+        />
+      </div>
+    ))
+
   return (
     <>
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
@@ -69,33 +103,21 @@ export default async function HomePage() {
 
         <BumiSeries />
 
-        {/* Editor's Picks / Terkini dari Google Books */}
-        <section className="mb-10">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Booming</h2>
-            <a href="/books?q=subject:fiction" className="text-sm text-accent hover:underline">
-              See All
-            </a>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {picks.slice(0, 10).map((b, i) => (
-              <OpenBookCard key={b.google_books_id ?? b.openlibrary_id ?? i} candidate={b} />
-            ))}
-          </div>
-        </section>
+        <BookCarousel title="Most Popular" href="/books?sort=popular">
+          {mostPopular.length === 0 ? (
+            <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku populer.</p>
+          ) : (
+            cards(mostPopular)
+          )}
+        </BookCarousel>
 
-        {/* Recommend tren & ramai */}
-        <section className="mb-10">
-          <h2 className="mb-4 text-xl font-bold text-gray-900">Recommend</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {recommend.slice(0, 5).map((b, i) => (
-              <OpenBookCard
-                key={`rec-${b.google_books_id ?? b.openlibrary_id ?? i}`}
-                candidate={b}
-              />
-            ))}
-          </div>
-        </section>
+        <BookCarousel title="Last Evaluated" href="/books?sort=evaluated">
+          {lastEvaluated.length === 0 ? (
+            <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku yang dievaluasi.</p>
+          ) : (
+            cards(lastEvaluated)
+          )}
+        </BookCarousel>
 
         <ActivityFeed />
 
