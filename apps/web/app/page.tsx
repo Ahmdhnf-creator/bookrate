@@ -1,4 +1,5 @@
 import BookCard from '../src/components/book-card'
+import BumiSeries from '../src/components/bumi-series'
 import Footer from '../src/components/footer'
 import HeroSection from '../src/components/hero-section'
 import OpenBookCard from '../src/components/open-book-card'
@@ -64,6 +65,8 @@ export default async function HomePage() {
             </p>
           )}
         </div>
+
+        <BumiSeries />
 
         {/* Editor's Picks / Terkini dari Google Books */}
         <section className="mb-10">
