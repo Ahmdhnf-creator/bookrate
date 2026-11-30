@@ -68,9 +68,6 @@ export default function PersuasiveSection() {
             <div className="mx-3 mt-3 h-1.5 w-16 rounded bg-gray-200" />
             <div className="mx-3 mt-2 h-1.5 w-20 rounded bg-gray-200" />
             <div className="mx-3 mt-2 h-1.5 w-12 rounded bg-gray-200" />
-            <div className="absolute bottom-3 right-3 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-white">
-              ★ 4.8
-            </div>
           </div>
         </div>
       </div>
