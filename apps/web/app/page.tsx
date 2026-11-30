@@ -26,15 +26,16 @@ function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
     kind === 'popular'
       ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score
          from public.books b
-         join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id
-         order by score desc, b.title asc
+         order by score desc, b.title asc, b.id asc
          limit 12`
-      : `select b.id, b.title, b.authors, b.cover_url, max(r.updated_at) as last_at
+      : `select b.id, b.title, b.authors, b.cover_url,
+                coalesce(max(r.updated_at), b.created_at) as last_at
          from public.books b
-         join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id
-         order by last_at desc, b.title asc
+         order by last_at desc, b.title asc, b.id asc
          limit 12`
   return withPublicContext((tx) => tx.$queryRawUnsafe<RankedBook[]>(sql)).catch(() => [])
 }

@@ -14,13 +14,16 @@ test('Home: Most Popular + Last Evaluated replace Booming/Recommend', () => {
   expect(page).not.toContain("'bestseller'")
 })
 
-test('Home: real DB ranking from active reviews (raw SQL, RLS)', () => {
+test('Home: real DB ranking from active reviews, LEFT JOIN so catalog books appear', () => {
   expect(page).toContain('withPublicContext')
   expect(page).toContain('$queryRawUnsafe')
   expect(page).toContain('public.reviews')
   expect(page.toLowerCase()).toContain('deleted_at is null')
+  expect(page.toLowerCase()).toContain('left join') // include books with 0 reviews
   expect(page).toMatch(/count\s*\(/i) // popular
   expect(page).toMatch(/max\s*\(/i) // evaluated
+  expect(page).toContain('coalesce') // evaluated: unrated books fall back to added date
+  expect(page.toLowerCase()).toContain('b.id asc') // deterministic tie-break
   expect(page.toLowerCase()).toContain('limit 12')
 })
 
