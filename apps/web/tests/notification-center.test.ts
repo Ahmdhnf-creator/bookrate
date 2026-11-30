@@ -24,7 +24,7 @@ test('NotificationCenter: server component, raw SQL for notifications + activiti
   expect(nc).toContain('public.activities')
   expect(nc).toContain('public.follows')
   expect(nc.toLowerCase().replace(/\s+/g, ' ')).toContain('order by n.created_at desc')
-  expect(nc.toLowerCase()).toContain('limit 10')
+  expect(nc.toLowerCase()).toContain('limit 5')
 })
 
 test('NotificationCenter: real links + empty states + no BookRate', () => {
@@ -54,4 +54,13 @@ test('NotificationCenter: "lihat" uses joined book_id, NOT review_id (valid /boo
   expect(norm).toContain('r.book_id')
   expect(nc).toContain('/books/${n.book_id}')
   expect(nc).not.toContain('/books/${n.review_id}')
+})
+
+test('NotificationCenter: preview 5+5 + Lihat semua link to /notifications', () => {
+  const norm = nc.toLowerCase().replace(/\s+/g, ' ')
+  expect((nc.match(/limit 5/gi) ?? []).length).toBeGreaterThanOrEqual(2)
+  expect(norm).not.toContain('limit 10')
+  expect(nc).toContain('href="/notifications"')
+  expect(nc).toContain('Lihat semua')
+  expect(nc).toContain('/books/${n.book_id}')
 })

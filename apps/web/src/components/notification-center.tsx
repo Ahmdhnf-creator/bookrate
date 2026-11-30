@@ -49,7 +49,7 @@ export default async function NotificationCenter() {
        left join public.reviews r on r.id = n.review_id
        where n.user_id = $1
        order by n.created_at desc
-       limit 10`,
+       limit 5`,
       session.sub,
     )
     const activities = await tx.$queryRawUnsafe<ActivityRow[]>(
@@ -63,7 +63,7 @@ export default async function NotificationCenter() {
             select following_id from public.follows where follower_id = $1
           )
        order by a.created_at desc
-       limit 10`,
+       limit 5`,
       session.sub,
     )
     return { notifications, activities }
@@ -129,6 +129,12 @@ export default async function NotificationCenter() {
           ))}
         </ul>
       )}
+      <a
+        href="/notifications"
+        className="mt-3 block rounded text-center text-sm font-medium text-accent hover:bg-gray-50"
+      >
+        Lihat semua notifikasi
+      </a>
     </div>
   )
 }
