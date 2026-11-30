@@ -2,12 +2,22 @@ import { searchBooksServer } from '../../app/books/new/search'
 import type { BookCandidate } from '../lib/book-search'
 import OpenBookCard from './open-book-card'
 
+/** Hanya penulis Tere Liye (atau seri Bumi) — jangan tampilkan judul di luar seri. */
+function isTereLiye(b: BookCandidate): boolean {
+  return b.authors.some((a) => /tere\s*liye|bumi\s*series/iu.test(a))
+}
+
 export default async function BumiSeries() {
   let books: BookCandidate[] = []
   try {
-    books = (await searchBooksServer('Tere Liye Bumi Series')).slice(0, 10)
-    if (books.length === 0) books = (await searchBooksServer('Tere Liye')).slice(0, 10)
-    if (books.length === 0) books = (await searchBooksServer('bestseller')).slice(0, 10)
+    const raw = (await searchBooksServer('Tere Liye Bumi Series')).concat(
+      await searchBooksServer('Tere Liye'),
+    )
+    books = raw.filter(isTereLiye).slice(0, 10)
+    if (books.length === 0) {
+      // fallback: tetap hanya penulis Tere Liye
+      books = (await searchBooksServer('bestseller')).filter(isTereLiye).slice(0, 10)
+    }
   } catch {
     books = [] as BookCandidate[]
   }
