@@ -32,3 +32,14 @@ test('ActivityFeed: no BookRate + rendered on home', () => {
   expect(page).toContain('<ActivityFeed')
   expect(page).toContain('src/components/activity-feed')
 })
+
+const navbar = readFileSync(new URL('../src/components/navbar.tsx', import.meta.url), 'utf8')
+
+test('Navbar: badge unread notification count on Profil link (raw SQL, failsafe)', () => {
+  expect(navbar).toContain('public.notifications')
+  expect(navbar).toContain('$queryRawUnsafe')
+  expect(navbar.toLowerCase()).toContain('read = false')
+  expect(navbar).toContain('unread')
+  expect(navbar).toContain('Profil{unread')
+  expect(navbar).toContain('.catch(') // failsafe 0
+})

@@ -21,6 +21,20 @@ export default async function Navbar() {
 
   let friends: FriendLite[] = []
   let friendCount = 0
+  let unread = 0
+  if (session) {
+    try {
+      const rows = await withUserContext(session, async (tx) =>
+        tx.$queryRawUnsafe<{ count: bigint }[]>(
+          'select count(*)::bigint as count from public.notifications where user_id = $1 and read = false',
+          session.sub,
+        ),
+      )
+      unread = Number(rows[0]?.count ?? 0)
+    } catch {
+      unread = 0
+    }
+  }
   if (session) {
     try {
       const data = await withUserContext(session, async (tx) => {
@@ -92,7 +106,7 @@ export default async function Navbar() {
                 href="/account"
                 className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent"
               >
-                Profil
+                Profil{unread > 0 ? ` (${unread})` : ''}
               </a>
 
               {/* Teman dropdown (CSS-only) */}
