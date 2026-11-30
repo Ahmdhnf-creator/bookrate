@@ -24,7 +24,10 @@ export default async function Navbar() {
   if (session) {
     try {
       const data = await withUserContext(session, async (tx) => {
-        const rows = await tx.follows.findMany({ where: { follower_id: session.sub } })
+        const rows = await tx.follows.findMany({
+          where: { follower_id: session.sub },
+          orderBy: { created_at: 'desc' },
+        })
         const list = (
           await Promise.all(
             rows.map((r) =>
@@ -44,7 +47,7 @@ export default async function Navbar() {
             ),
           )
         ).filter((p): p is NonNullable<typeof p> => p != null)
-        return { friends: list.slice(0, 8), friendCount: rows.length }
+        return { friends: list.slice(0, 8), friendCount: list.length }
       })
       friends = data.friends
       friendCount = data.friendCount
