@@ -1,0 +1,36 @@
+import { expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+
+const icons = readFileSync(new URL('../src/components/icons.tsx', import.meta.url), 'utf8')
+const nc = readFileSync(
+  new URL('../src/components/notification-center.tsx', import.meta.url),
+  'utf8',
+)
+
+test('IconNotifikasi: bell SVG with aria-label, no dependency', () => {
+  expect(icons).toContain('export function IconNotifikasi')
+  expect(icons).toContain('aria-label')
+  expect(icons).toContain('Notifikasi')
+  expect(icons).toContain('<svg')
+  expect(icons).toContain('<path')
+})
+
+test('NotificationCenter: server component, raw SQL for notifications + activities', () => {
+  expect(nc).toMatch(/export default (async )?function NotificationCenter/)
+  expect(nc).toContain('getUserClaims')
+  expect(nc).toContain('withUserContext')
+  expect((nc.match(/\$queryRawUnsafe/g) ?? []).length).toBeGreaterThanOrEqual(2)
+  expect(nc).toContain('public.notifications')
+  expect(nc).toContain('public.activities')
+  expect(nc).toContain('public.follows')
+  expect(nc.toLowerCase().replace(/\s+/g, ' ')).toContain('order by n.created_at desc')
+  expect(nc.toLowerCase()).toContain('limit 10')
+})
+
+test('NotificationCenter: real links + empty states + no BookRate', () => {
+  expect(nc).toContain('/books/')
+  expect(nc).toContain('/users/')
+  expect(nc).toContain('Belum ada notifikasi')
+  expect(nc).toContain('Belum ada aktivitas')
+  expect(nc).not.toContain('BookRate')
+})
