@@ -101,6 +101,19 @@ export async function deleteComment(
   return { status: 'deleted' }
 }
 
+/** Hapus ulasan sendiri (soft-delete via fungsi DB soft_delete_review; ownership+RLS di DB). */
+export async function deleteReview(
+  reviewId: string,
+): Promise<{ status: 'deleted' | 'unauthenticated' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  await withUserContext(claims, async (tx) => {
+    // fungsi returns void -> $executeRawUnsafe (bukan $queryRawUnsafe)
+    await tx.$executeRawUnsafe('select public.soft_delete_review($1::uuid)', reviewId)
+  })
+  return { status: 'deleted' }
+}
+
 /** Follow/unfollow user (follows, no self). */
 export async function toggleFollow(
   followingId: string,
