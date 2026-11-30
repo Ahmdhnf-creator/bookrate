@@ -10,7 +10,7 @@ describe('nav bar', () => {
     expect(src).toContain('getUserClaims')
   })
 
-  test('navbar restruktur: BookRate + My Akun + Logout (bukan daftar buku)', () => {
+  test('navbar restruktur: readora + My Akun + Logout (bukan daftar buku)', () => {
     const src = read('../src/components/nav-bar.tsx')
     expect(src).toContain('/account')
     expect(src).toContain('signOut')

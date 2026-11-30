@@ -8,7 +8,7 @@ export default function Footer() {
       <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
         {/* Kolom 1 — Brand */}
         <div className="col-span-2 sm:col-span-1">
-          <p className="text-base font-bold tracking-tight text-gray-900">BookRate</p>
+          <p className="text-base font-bold tracking-tight text-gray-900">readora</p>
           <p className="mt-2 max-w-xs text-gray-500">Track, rate, and share your books.</p>
         </div>
 
@@ -65,7 +65,7 @@ export default function Footer() {
 
       {/* Bagian paling bawah — copyright + nama + tahun dinamis */}
       <div className="mt-10 border-t border-[color:var(--color-border,#e7e3dd)] pt-4 text-xs text-gray-400">
-        © {year} BookRate
+        © {year} readora
       </div>
     </footer>
   )

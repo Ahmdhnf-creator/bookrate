@@ -1,7 +1,7 @@
 import { signOut } from './nav-actions'
 import NavLink from './nav-link'
 
-// Navbar ringan: BookRate + My Akun + Logout. (Data pribadi di profil.)
+// Navbar ringan: readora + My Akun + Logout. (Data pribadi di profil.)
 const LINKS = [
   { href: '/friends', label: 'Teman' },
   { href: '/account', label: 'My Akun' },
@@ -12,7 +12,7 @@ export default function NavBar() {
     <nav className="sticky top-0 z-10   bg-white/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
         <a href="/" className="text-lg font-bold tracking-tight text-gray-900">
-          BookRate
+          readora
         </a>
         <div className="flex flex-wrap items-center gap-1">
           {LINKS.map((l) => (

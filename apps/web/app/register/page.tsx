@@ -43,7 +43,7 @@ export default function RegisterPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
       <section className="w-full max-w-md rounded-xl  shadow-sm bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-900">Buat akun BookRate</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Buat akun readora</h1>
         {error && (
           <div className="mt-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600" role="alert">
             {error}

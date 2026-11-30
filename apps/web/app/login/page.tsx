@@ -53,7 +53,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
       <section className="w-full max-w-md rounded-xl  shadow-sm bg-white p-8 shadow-sm">
         <header className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">BookRate</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">readora</h1>
           <p className="mt-2 text-gray-500">Masuk untuk melanjutkan</p>
         </header>
 

@@ -4,7 +4,7 @@ import { getUserClaims } from '../src/lib/supabase'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'BookRate',
+  title: 'readora',
   description: 'Track, rate, and share your books.',
 }
 

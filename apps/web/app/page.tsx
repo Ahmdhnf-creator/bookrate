@@ -52,7 +52,7 @@ export default async function HomePage() {
   return (
     <>
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        {/* Hero + Search (khas BookRate) */}
+        {/* Hero + Search (khas readora) */}
         <section className="mb-10 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
             Thousands of books are waiting to be discovered.
