@@ -74,7 +74,7 @@ export default async function Navbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-10 border-b border-[color:var(--color-border,#e7e3dd)] bg-[color:var(--color-background,#f8f6f2)]/95 backdrop-blur">
+    <nav className="sticky top-0 z-50 border-b border-[color:var(--color-border,#e7e3dd)] bg-[color:var(--color-background,#f8f6f2)]/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
         {/* Brand kiri */}
         <a
