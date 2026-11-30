@@ -1,4 +1,5 @@
 import BookCard from '../src/components/book-card'
+import Footer from '../src/components/footer'
 import OpenBookCard from '../src/components/open-book-card'
 import SearchBar from '../src/components/search-bar'
 import { withUserContext } from '../src/lib/db'
@@ -128,6 +129,8 @@ export default async function HomePage() {
           )}
         </section>
       )}
+
+      <Footer />
     </main>
   )
 }
