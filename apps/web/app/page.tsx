@@ -102,8 +102,6 @@ export default async function HomePage() {
           )}
         </div>
 
-        <BumiSeries />
-
         <BookCarousel title="Most Popular" href="/books?sort=popular">
           {mostPopular.length === 0 ? (
             <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku populer.</p>
@@ -119,6 +117,9 @@ export default async function HomePage() {
             cards(lastEvaluated)
           )}
         </BookCarousel>
+
+        {/* Featured Book Series — menempati posisi recommend, setelah Most Popular & Last Evaluated */}
+        <BumiSeries />
 
         <ActivityFeed />
 

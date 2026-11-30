@@ -14,27 +14,27 @@ test('Homepage assembly: imports all sections', () => {
   expect(page).toContain('src/components/footer')
 })
 
-test('Homepage assembly: order Hero→BumiSeries→Most Popular→Last Evaluated→Persuasive→Koleksi→Footer', () => {
+test('Homepage assembly: order Hero→Most Popular→Last Evaluated→BumiSeries→Persuasive→Koleksi→Footer', () => {
   const hero = page.indexOf('<HeroSection')
-  const bumi = page.indexOf('<BumiSeries')
   const popular = page.indexOf('title="Most Popular"')
   const evaluated = page.indexOf('title="Last Evaluated"')
+  const bumi = page.indexOf('<BumiSeries')
   const pers = page.indexOf('<PersuasiveSection')
   const koleksi = page.indexOf('Koleksi Kamu')
   const footer = page.indexOf('<Footer')
 
   expect(hero).toBeGreaterThan(-1)
-  expect(bumi).toBeGreaterThan(-1)
   expect(popular).toBeGreaterThan(-1)
   expect(evaluated).toBeGreaterThan(-1)
+  expect(bumi).toBeGreaterThan(-1)
   expect(pers).toBeGreaterThan(-1)
   expect(koleksi).toBeGreaterThan(-1)
   expect(footer).toBeGreaterThan(-1)
 
-  expect(hero).toBeLessThan(bumi)
-  expect(bumi).toBeLessThan(popular)
+  expect(hero).toBeLessThan(popular)
   expect(popular).toBeLessThan(evaluated)
-  expect(evaluated).toBeLessThan(pers)
+  expect(evaluated).toBeLessThan(bumi)
+  expect(bumi).toBeLessThan(pers)
   expect(pers).toBeLessThan(koleksi)
   expect(koleksi).toBeLessThan(footer)
 })
