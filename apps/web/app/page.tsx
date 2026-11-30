@@ -1,3 +1,4 @@
+import ActivityFeed from '../src/components/activity-feed'
 import BookCard from '../src/components/book-card'
 import BumiSeries from '../src/components/bumi-series'
 import Footer from '../src/components/footer'
@@ -95,6 +96,8 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        <ActivityFeed />
 
         <PersuasiveSection />
 
