@@ -14,13 +14,12 @@ test('Homepage assembly: imports all sections', () => {
   expect(page).toContain('src/components/footer')
 })
 
-test('Homepage assembly: order Hero→Most Popular→Last Evaluated→BumiSeries→Persuasive→Koleksi→Footer', () => {
+test('Homepage assembly: order Hero→Most Popular→Last Evaluated→BumiSeries→Persuasive→Footer', () => {
   const hero = page.indexOf('<HeroSection')
   const popular = page.indexOf('title="Most Popular"')
   const evaluated = page.indexOf('title="Last Evaluated"')
   const bumi = page.indexOf('<BumiSeries')
   const pers = page.indexOf('<PersuasiveSection')
-  const koleksi = page.indexOf('Koleksi Kamu')
   const footer = page.indexOf('<Footer')
 
   expect(hero).toBeGreaterThan(-1)
@@ -28,15 +27,13 @@ test('Homepage assembly: order Hero→Most Popular→Last Evaluated→BumiSeries
   expect(evaluated).toBeGreaterThan(-1)
   expect(bumi).toBeGreaterThan(-1)
   expect(pers).toBeGreaterThan(-1)
-  expect(koleksi).toBeGreaterThan(-1)
   expect(footer).toBeGreaterThan(-1)
 
   expect(hero).toBeLessThan(popular)
   expect(popular).toBeLessThan(evaluated)
   expect(evaluated).toBeLessThan(bumi)
   expect(bumi).toBeLessThan(pers)
-  expect(pers).toBeLessThan(koleksi)
-  expect(koleksi).toBeLessThan(footer)
+  expect(pers).toBeLessThan(footer)
 })
 
 test('Homepage assembly: no BookRate brand, no standalone ActivityFeed section', () => {

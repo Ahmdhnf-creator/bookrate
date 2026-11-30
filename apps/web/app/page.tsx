@@ -47,21 +47,6 @@ export default async function HomePage() {
     rankedBooks('evaluated'),
   ])
 
-  // Koleksi kamu = library_entries kamu (bukan katalog bersama public.books!).
-  const collection = session
-    ? await withUserContext(session, async (tx) => {
-        const lib = await tx.library_entries.findMany({
-          where: { user_id: session.sub },
-          orderBy: { updated_at: 'desc' },
-          take: 10,
-        })
-        const books = await Promise.all(
-          lib.map((l) => tx.books.findUnique({ where: { id: l.book_id } }).catch(() => null)),
-        )
-        return books.filter((b): b is NonNullable<typeof b> => b != null)
-      }).catch(() => [])
-    : []
-
   const quoteOfDay = session
     ? await withUserContext(session, (tx) =>
         tx.book_quotes.findMany({ orderBy: { created_at: 'desc' } }),
@@ -121,42 +106,6 @@ export default async function HomePage() {
         <BumiSeries />
 
         <PersuasiveSection />
-
-        {/* Koleksi kamu */}
-        {session && (
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Koleksi Kamu</h2>
-              <a href="/books" className="text-sm text-accent hover:underline">
-                Semua buku
-              </a>
-            </div>
-            {collection.length === 0 ? (
-              <p className="text-gray-500">
-                Belum ada buku.{' '}
-                <a href="/books/new" className="text-accent hover:underline">
-                  Tambah dari Google Books
-                </a>
-                .
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                {collection.map((b) => (
-                  <BookCard
-                    key={b.id}
-                    book={{
-                      id: b.id,
-                      title: b.title,
-                      authors: b.authors,
-                      cover_url: b.cover_url,
-                      href: `/books/${b.id}`,
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
       </main>
 
       <Footer />
