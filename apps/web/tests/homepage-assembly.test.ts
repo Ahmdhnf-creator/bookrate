@@ -39,6 +39,8 @@ test('Homepage assembly: order Hero→Most Popular→Last Evaluated→BumiSeries
   expect(koleksi).toBeLessThan(footer)
 })
 
-test('Homepage assembly: no BookRate brand', () => {
+test('Homepage assembly: no BookRate brand, no standalone ActivityFeed section', () => {
   expect(page).not.toContain('BookRate')
+  expect(page).not.toContain('<ActivityFeed')
+  expect(page).not.toContain('src/components/activity-feed')
 })

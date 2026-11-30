@@ -1,4 +1,3 @@
-import ActivityFeed from '../src/components/activity-feed'
 import BookCard from '../src/components/book-card'
 import BookCarousel from '../src/components/book-carousel'
 import BumiSeries from '../src/components/bumi-series'
@@ -120,8 +119,6 @@ export default async function HomePage() {
 
         {/* Featured Book Series — menempati posisi recommend, setelah Most Popular & Last Evaluated */}
         <BumiSeries />
-
-        <ActivityFeed />
 
         <PersuasiveSection />
 
