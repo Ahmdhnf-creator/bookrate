@@ -1,28 +1,29 @@
 'use client'
 
-import { createClient } from '@supabase/supabase-js'
+import { createBrowserClient } from '@supabase/ssr'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-function requireEnv(key: string): string {
-  const value = process.env[key]
-  if (!value) {
-    throw new Error(`Missing environment variable: ${key}`)
-  }
-  return value
+// Akses harus statis (process.env.NEXT_PUBLIC_X), bukan process.env[key].
+// Next.js hanya meng-inline referensi statis ke bundle browser; akses dinamis
+// dibaca dari polyfill process.env yang kosong di browser.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    'Missing environment variable: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+  )
 }
 
-export default function LoginPage() {
-  const supabaseUrl = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
-  const supabaseKey = requireEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
+const supabase = createBrowserClient(supabaseUrl, supabaseKey)
 
+export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
-  const supabase = createClient(supabaseUrl, supabaseKey)
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -49,57 +50,67 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <section className="flex w-full max-w-md flex-col items-center justify-center p-6">
-        <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-        <p className="mt-4 text-xl text-gray-600">Login</p>
+    <main className="flex min-h-screen items-center justify-center p-4 bg-gray-50">
+      <section className="w-full max-w-md rounded-xl  shadow-sm bg-white p-8 shadow-sm">
+        <header className="text-center mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">readora</h1>
+          <p className="mt-2 text-gray-500">Masuk untuk melanjutkan</p>
+        </header>
 
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-sm text-red-600 border border-red-100">
+          <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm text-red-600  " role="alert">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="mt-8 flex w-full flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
+        <form onSubmit={handleLogin} className="space-y-5">
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
               Email
             </label>
             <input
               id="email"
               name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm    focus:"
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="password" className="text-sm font-medium text-gray-700">
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
               Password
             </label>
             <input
               id="password"
               name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm    focus:"
             />
           </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-2xl bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent/90     disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            Login
+            {loading ? 'Memproses…' : 'Masuk'}
           </button>
         </form>
 
-        <p className="mt-4 text-sm text-gray-600">
-          Belum punya akun? Daftar melalui Supabase Auth dashboard.
+        <p className="mt-6 text-center text-sm text-gray-500">
+          Belum punya akun?{' '}
+          <a href="/register" className="text-accent hover:underline">
+            Buat akun
+          </a>
+          .
         </p>
       </section>
     </main>

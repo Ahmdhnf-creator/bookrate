@@ -60,3 +60,144 @@ model book_quotes {
   @@index([book_id])
   @@index([user_id])
 }
+
+
+// Prisma: `public.books` (db/scripts/002). Insert-only klien; `books_has_identifier`.
+model books {
+  id              String    @id @default(uuid()) @db.Uuid
+  google_books_id String?   @unique
+  openlibrary_id  String?
+  isbn10          String?   @unique
+  isbn13          String?   @unique
+  title           String
+  authors         String[]  @default([])
+  description     String?
+  publisher       String?
+  published_date  String?
+  cover_url       String?
+  categories      String[]  @default([])
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @default(now())
+}
+
+// ==== Tahap1: BookRate inti — tabel existing DB Gate-V2 (003/004), hanya read/write, bukan Prisma-managed ====
+
+enum reading_status {
+  WANT_TO_READ
+  READING
+  FINISHED
+}
+
+enum library_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+// public.reviews (RLS user_id=auth.uid). book_id -> public.books.
+model reviews {
+  id         String   @id @default(uuid()) @db.Uuid
+  user_id    String   @db.Uuid
+  book_id    String   @db.Uuid
+  rating     Decimal  @db.Decimal(2, 1)
+  title      String?
+  content    String?
+  spoiler    Boolean  @default(false)
+  deleted_at DateTime?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  @@index([book_id])
+  @@index([user_id])
+}
+
+// public.library_entries (RLS user_id=auth.uid). status public.reading_status. unique(user_id,book_id).
+model library_entries {
+  id         String            @id @default(uuid()) @db.Uuid
+  user_id    String            @db.Uuid
+  book_id    String            @db.Uuid
+  status     reading_status    @default(WANT_TO_READ)
+  progress   Int               @default(0)
+  start_date DateTime?         @db.Date
+  finish_date DateTime?        @db.Date
+  visibility library_visibility @default(PRIVATE)
+  // notes: DB column ada, SELALU privat; authenticated TIDAK punya SELECT (003) -> jangan di-Prisma.
+  created_at DateTime          @default(now())
+  updated_at DateTime          @default(now())
+
+  @@unique([user_id, book_id])
+  @@index([user_id])
+}
+
+// public.likes (Gate V2 004). like pada review. PK (review_id,user_id). authenticated SELECT+INSERT+DELETE.
+model likes {
+  review_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  @@id([review_id, user_id])
+  @@index([user_id])
+}
+
+// public.comments (Gate V2 004). comment pada review. authenticated SELECT+INSERT+DELETE.
+model comments {
+  id         String   @id @default(uuid()) @db.Uuid
+  review_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  content    String
+  created_at DateTime @default(now())
+
+  @@index([review_id])
+  @@index([user_id])
+}
+
+// public.follows (Gate V2 004). follower_id->profiles, following_id->profiles. no self. authenticated SELECT+INSERT+DELETE.
+model follows {
+  follower_id  String   @db.Uuid
+  following_id String   @db.Uuid
+  created_at   DateTime @default(now())
+
+  @@id([follower_id, following_id])
+  @@index([following_id])
+}
+
+// Favorit buku (Approach a; orthogonal dgn library_entries). public.book_favorites PK(user_id,book_id).
+model book_favorites {
+  user_id    String   @db.Uuid
+  book_id    String   @db.Uuid
+  created_at DateTime @default(now())
+
+  @@id([user_id, book_id])
+  @@index([book_id])
+}
+
+// public.profiles (Gate V2 002). profil user; authenticated SELECT + UPDATE own. trigger handle_new_user insert.
+model profiles {
+  id          String   @id @db.Uuid
+  username    String   @unique
+  display_name String?
+  bio         String?
+  avatar_url  String?
+  cover_url   String?
+  join_date   DateTime @default(now())
+  favorite_genres String[] @default([])
+  created_at  DateTime @default(now())
+  updated_at  DateTime @default(now())
+
+  @@map("profiles")
+}
+
+// public.friendships (mutual, status). authenticated own. PK(requester,addressee) no-self.
+enum friendship_status {
+  pending
+  accepted
+}
+
+model friendships {
+  requester_id String            @db.Uuid
+  addressee_id String            @db.Uuid
+  status       friendship_status @default(pending)
+  created_at   DateTime          @default(now())
+
+  @@id([requester_id, addressee_id])
+  @@index([addressee_id])
+}

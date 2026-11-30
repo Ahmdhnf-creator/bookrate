@@ -142,23 +142,20 @@ begin
     $p$;
   end if;
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'public'
-      and tablename = 'reviews'
-      and policyname = 'reviews_update_own'
-  ) then
-    execute $p$
-      create policy "reviews_update_own"
-      on public.reviews
-      for update
-      using (
-        user_id = (select auth.uid())
-        and deleted_at is null
-      )
-      with check (user_id = (select auth.uid()))
-    $p$;
-  end if;
+  -- Drop+create (bukan "if not exists"): policy lama tanpa WITH CHECK harus
+  -- diperbaiki saat skrip dijalankan ulang — tanpa WITH CHECK, soft-delete
+  -- (isi deleted_at) ditolak 42501 karena USING ikut menilai baris baru.
+  execute 'drop policy if exists "reviews_update_own" on public.reviews';
+  execute $p$
+    create policy "reviews_update_own"
+    on public.reviews
+    for update
+    using (
+      user_id = (select auth.uid())
+      and deleted_at is null
+    )
+    with check (user_id = (select auth.uid()))
+  $p$;
 
   -- LIKES
   if not exists (
@@ -277,6 +274,7 @@ begin
   end if;
 
   -- FOLLOWS
+  drop policy if exists "follows_select_public" on public.follows;
   if not exists (
     select 1 from pg_policies
     where schemaname = 'public'
@@ -291,22 +289,13 @@ begin
     $p$;
   end if;
 
-  if not exists (
-    select 1 from pg_policies
-    where schemaname = 'public'
-      and tablename = 'follows'
-      and policyname = 'follows_insert_own'
-  ) then
-    execute $p$
-      create policy "follows_insert_own"
-      on public.follows
-      for insert
-      with check (
-        follower_id = (select auth.uid())
-        and follower_id <> following_id
-      )
-    $p$;
-  end if;
+  drop policy if exists "follows_insert_own" on public.follows;
+  execute $p$
+    create policy "follows_insert_own"
+    on public.follows
+    for insert
+    with check (follower_id = (select auth.uid()))
+  $p$;
 
   if not exists (
     select 1 from pg_policies
@@ -328,7 +317,7 @@ end $$;
 -- Agregat rating hanya dari review aktif.
 -- security_invoker memastikan view mengikuti RLS caller.
 create or replace view public.book_rating_summary
-with (security_invoker = on) as
+with (security_invoker = true) as
 select
   b.id as book_id,
   count(r.id)::bigint as rating_count,
@@ -343,11 +332,13 @@ group by b.id;
 revoke all on table public.book_rating_summary from anon, authenticated;
 grant select on table public.book_rating_summary to anon, authenticated;
 
+alter view public.book_rating_summary set (security_invoker = true);
+
 -- Statistik profil publik hanya berupa angka agregat.
 -- Entri library PRIVATE tidak ikut dihitung.
 -- security_invoker memastikan akses mengikuti RLS caller.
 create or replace view public.profile_stats
-with (security_invoker = on) as
+with (security_invoker = true) as
 select
   p.id as profile_id,
 
@@ -390,6 +381,8 @@ from public.profiles p;
 
 revoke all on table public.profile_stats from anon, authenticated;
 grant select on table public.profile_stats to anon, authenticated;
+
+alter view public.profile_stats set (security_invoker = true);
 
 -- ---------------------------------------------------------------- VERIFY --
 

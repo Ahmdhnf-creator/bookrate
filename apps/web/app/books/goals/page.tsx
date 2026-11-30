@@ -1,57 +1,64 @@
+import Link from 'next/link'
+import EmptyState from '../../../src/components/empty-state'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 
 export default async function GoalsPage() {
   const session = await getUserClaims()
-
-  if (!session) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center p-4">
-        <section className="flex w-full max-w-2xl flex-col items-center justify-center p-6">
-          <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-          <p className="mt-4 text-xl text-gray-600">Silakan login untuk melanjutkan.</p>
-          <a
-            href="/login"
-            className="mt-8 inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Login
-          </a>
-        </section>
-      </main>
-    )
-  }
+  if (!session) return null
 
   const claims = session
-
-  const goals = await withUserContext(claims, async (tx) => {
-    return tx.reading_goals.findMany({
-      orderBy: { year: 'desc' },
-    })
-  })
+  const goals = await withUserContext(claims, async (tx) =>
+    tx.reading_goals.findMany({ orderBy: { year: 'desc' } }),
+  )
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <section className="flex w-full max-w-2xl flex-col items-center justify-center p-6">
-        <h1 className="text-4xl font-bold tracking-tight">BookRate</h1>
-        <p className="mt-4 text-xl text-gray-600">Daftar Tujuan Membaca</p>
-        <div className="mt-8 flex flex-col gap-2">
-          {goals.map((goal) => (
-            <div
-              key={goal.id}
-              className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200"
-            >
-              <div>
-                <span className="font-medium">
-                  {goal.period} {goal.year}
-                </span>
-                <p className="text-sm text-gray-500">Target: {goal.target_books} buku</p>
-              </div>
-              <span className="text-sm text-gray-500">{goal.user_id}</span>
-            </div>
-          ))}
-          {goals.length === 0 && <p className="text-gray-500">Belum ada tujuan membaca.</p>}
+    <section className="mx-auto w-full max-w-3xl px-4 py-8">
+      <header className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Tujuan Membaca</h1>
+          <p className="mt-1 text-gray-500">{goals.length} tujuan</p>
         </div>
-      </section>
-    </main>
+        <Link
+          href="/books/goals/new"
+          className="rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 transition"
+        >
+          + Tambah
+        </Link>
+      </header>
+
+      <div className="space-y-3">
+        {goals.map((goal) => (
+          <Link
+            key={goal.id}
+            href={`/books/goals/${goal.id}`}
+            className="flex items-center justify-between rounded-2xl  shadow-sm bg-white p-4 hover:bg-gray-50 transition"
+          >
+            <div>
+              <p className="font-medium text-gray-900">
+                {goal.period} {goal.year}
+              </p>
+              <p className="text-sm text-gray-500">Target: {goal.target_books} buku</p>
+            </div>
+            <span className="text-sm text-gray-400">{goal.user_id}</span>
+          </Link>
+        ))}
+        {goals.length === 0 && (
+          <div className="text-center py-8">
+            <EmptyState
+              message="Belum ada tujuan membaca."
+              actionLabel="Buat tujuan"
+              actionHref="/books/goals/new"
+            />
+            <Link
+              href="/books/goals/new"
+              className="mt-3 inline-block text-sm font-medium text-accent hover:text-accent"
+            >
+              Buat tujuan baru →
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

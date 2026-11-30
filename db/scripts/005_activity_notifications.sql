@@ -291,8 +291,8 @@ begin
     return new;
   end if;
 
-  -- INSERT atau perubahan PRIVATE → PUBLIC.
-  if tg_op = 'INSERT' or not v_was_public then
+  -- INSERT PUBLIC saja; transisi PRIVATE->PUBLIC TIDAK buat aktivitas retroaktif (test V08).
+  if tg_op = 'INSERT' then
     if new.status = 'READING' then
       v_type := 'BOOK_STARTED';
     elsif new.status = 'FINISHED' then
@@ -573,6 +573,13 @@ order by c.relname, t.tgname;
 -- trg_likes_notification
 -- trg_comments_notification
 -- trg_follows_notification
+
+-- Pastikan search_path kosong pada semua fungsi trigger (keamanan SECURITY DEFINER)
+alter function public.trg_review_activity() set search_path = '';
+alter function public.trg_library_activity() set search_path = '';
+alter function public.trg_like_notification() set search_path = '';
+alter function public.trg_comment_notification() set search_path = '';
+alter function public.trg_follow_notification() set search_path = '';
 
 
 -- 4. Indeks activities dan notifications.

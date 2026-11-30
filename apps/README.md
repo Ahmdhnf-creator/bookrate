@@ -1,4 +1,5 @@
 # Apps
 
-- `web/` — reserved for the Next.js web app (Task 12/13). No scaffold yet.
-- `mobile/` — reserved for the Expo app (Task 12/14). No scaffold yet.
+- `web/` — Next.js web app (App Router). Sudah berjalan: shell, login Supabase, dan halaman
+  manajemen buku. Test di `web/tests/` dijalankan dengan `bun test`.
+- `mobile/` — reserved for the Expo app (fase setelah MVP). Belum di-scaffold.

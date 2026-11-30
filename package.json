@@ -16,6 +16,7 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "format:check": "biome format .",
+    "test": "turbo run test",
     "dev": "turbo run dev --filter=@bookrate/web"
   },
   "devDependencies": {

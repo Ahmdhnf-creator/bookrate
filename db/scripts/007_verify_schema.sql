@@ -81,7 +81,7 @@ with checks as (
           join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and p.proname = 'library_entry_notes') = true
   union all select '09 fungsi library_entry_notes: search_path kosong',
-         (select p.proconfig @> array['search_path='] from pg_proc p
+         (select p.proconfig @> array['search_path=""'] from pg_proc p
           join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and p.proname = 'library_entry_notes') = true
   union all select '10 library_entry_notes: revoke dari anon',
@@ -192,7 +192,7 @@ with checks as (
                               'trg_follow_notification')
             and p.prosecdef
             and p.proowner = 'postgres'::regrole
-            and p.proconfig @> array['search_path=']) = 7
+            and p.proconfig @> array['search_path=""']) = 7
 )
 select name as pemeriksaan,
        case when pass then 'PASS' else 'FAIL' end as hasil

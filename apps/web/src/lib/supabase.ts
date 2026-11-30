@@ -1,18 +1,21 @@
 import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-function requireEnv(key: string): string {
-  const value = process.env[key]
-  if (!value) {
-    throw new Error(`Missing environment variable: ${key}`)
-  }
-  return value
-}
+// Akses harus statis (process.env.NEXT_PUBLIC_X), bukan process.env[key].
+// Next.js hanya meng-inline referensi statis; akses dinamis dibaca dari
+// polyfill process.env yang kosong di browser. File ini server-only sehingga
+// selama ini masih berfungsi, tetapi polanya menipu bila disalin ke client.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
 export async function createClient() {
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+      'Missing environment variable: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+    )
+  }
+
   const cookieStore = await cookies()
-  const supabaseUrl = requireEnv('NEXT_PUBLIC_SUPABASE_URL')
-  const supabaseKey = requireEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
 
   return createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
