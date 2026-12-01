@@ -170,8 +170,6 @@ export default async function PublicProfilePage({
             subtitle="Finished and currently reading titles from this reader's public library."
             countLabel={`${read.length} Books`}
             color="blue"
-            tint="blue-soft"
-            text="on-blue-soft"
           >
             {read.length === 0 ? (
               <ProfileEmpty
@@ -181,8 +179,6 @@ export default async function PublicProfilePage({
                 href="/books"
                 cta="Jelajahi Buku"
                 color="blue"
-                tint="blue-soft"
-                text="on-secondary"
               />
             ) : (
               grid(read)
@@ -196,8 +192,6 @@ export default async function PublicProfilePage({
             subtitle="Public Want to Read titles from this reader."
             countLabel={`${wantToRead.length} Saved`}
             color="coral"
-            tint="coral-soft"
-            text="on-coral-soft"
           >
             {wantToRead.length === 0 ? (
               <ProfileEmpty
@@ -207,8 +201,6 @@ export default async function PublicProfilePage({
                 href="/books"
                 cta="Cari Buku"
                 color="coral"
-                tint="coral-soft"
-                text="on-coral-soft"
               />
             ) : (
               grid(wantToRead)
@@ -222,8 +214,6 @@ export default async function PublicProfilePage({
             subtitle="Latest active reviews from this reader (up to 30)."
             countLabel={`${reviews.length} Reviews`}
             color="yellow"
-            tint="yellow-soft"
-            text="on-yellow-soft"
           >
             {reviews.length === 0 ? (
               <ProfileEmpty
@@ -233,8 +223,6 @@ export default async function PublicProfilePage({
                 href="/books"
                 cta="Temukan Buku"
                 color="yellow"
-                tint="yellow-soft"
-                text="on-accent"
               />
             ) : (
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

@@ -61,7 +61,7 @@ export default async function AccountPage({
     }
     const comments = await tx
       .$queryRawUnsafe<CommentLite[]>(
-        `select c.id, c.content, c.created_at, c.review_id, r.book_id, b.title as book_title
+        `select c.id, c.content, c.created_at, c.review_id, r.book_id, b.title as "bookTitle"
          from public.comments c
          join public.reviews r on r.id = c.review_id
          left join public.books b on b.id = r.book_id
@@ -172,8 +172,6 @@ export default async function AccountPage({
             subtitle="Finished and currently reading titles from your library."
             countLabel={`${read.length} Books`}
             color="blue"
-            tint="blue-soft"
-            text="on-blue-soft"
           >
             {read.length === 0 ? (
               <ProfileEmpty
@@ -183,8 +181,6 @@ export default async function AccountPage({
                 href="/books"
                 cta="Explore Catalog"
                 color="blue"
-                tint="blue-soft"
-                text="on-secondary"
               />
             ) : (
               grid(read)
@@ -198,8 +194,6 @@ export default async function AccountPage({
             subtitle="Titles saved to your Want to Read wishlist."
             countLabel={`${wantToRead.length} Saved`}
             color="coral"
-            tint="coral-soft"
-            text="on-coral-soft"
           >
             {wantToRead.length === 0 ? (
               <ProfileEmpty
@@ -209,8 +203,6 @@ export default async function AccountPage({
                 href="/books"
                 cta="Discover Books"
                 color="coral"
-                tint="coral-soft"
-                text="on-coral-soft"
               />
             ) : (
               grid(wantToRead)
@@ -224,8 +216,6 @@ export default async function AccountPage({
             subtitle="Your latest active book reviews (up to 30)."
             countLabel={`${reviews.length} Reviews`}
             color="yellow"
-            tint="yellow-soft"
-            text="on-yellow-soft"
           >
             {reviews.length === 0 ? (
               <ProfileEmpty
@@ -235,8 +225,6 @@ export default async function AccountPage({
                 href="/books"
                 cta="Find a Book to Review"
                 color="yellow"
-                tint="yellow-soft"
-                text="on-accent"
               />
             ) : (
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -294,8 +282,6 @@ export default async function AccountPage({
             subtitle="All-time favorite books hearted in your collection."
             countLabel={`${favorites.length} Favorites`}
             color="pink"
-            tint="pink-soft"
-            text="on-pink-soft"
           >
             {favorites.length === 0 ? (
               <ProfileEmpty
@@ -305,8 +291,6 @@ export default async function AccountPage({
                 href="/books"
                 cta="Browse Books"
                 color="pink"
-                tint="pink-soft"
-                text="on-pink-soft"
               />
             ) : (
               grid(favorites.map((f) => ({ id: f.book_id, book_id: f.book_id })))
@@ -320,8 +304,6 @@ export default async function AccountPage({
             subtitle="Recent comments you've posted in book discussions (up to 30)."
             countLabel={`${comments.length} Comments`}
             color="turquoise"
-            tint="turquoise-soft"
-            text="on-turquoise-soft"
           >
             {comments.length === 0 ? (
               <ProfileEmpty
@@ -331,8 +313,6 @@ export default async function AccountPage({
                 href="/books"
                 cta="Explore Discussions"
                 color="turquoise"
-                tint="turquoise-soft"
-                text="on-turquoise-soft"
               />
             ) : (
               <div className="space-y-4">
