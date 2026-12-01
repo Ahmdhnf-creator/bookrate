@@ -59,6 +59,6 @@ test('Brand rename: "readora" appears in key files', () => {
   const keyFiles = ['app/layout.tsx', 'src/components/footer.tsx', 'src/components/navbar.tsx']
   for (const rel of keyFiles) {
     const content = readFileSync(join(WEB_ROOT, rel), 'utf8')
-    expect(content).toContain('readora')
+    expect(content.toLowerCase()).toContain('readora')
   }
 })

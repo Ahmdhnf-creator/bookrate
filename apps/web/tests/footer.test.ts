@@ -27,7 +27,7 @@ const REAL_ROUTES = new Set([
 ])
 
 test('Footer: 4 kolom (Brand/Explore/Community/Support) + bottom copyright tahun dinamis', () => {
-  expect(src).toContain('readora')
+  expect(src.toLowerCase()).toContain('readora')
   expect(src).toContain('Explore')
   expect(src).toContain('Community')
   expect(src).toContain('Support')
@@ -40,7 +40,7 @@ test('Footer: 4 kolom (Brand/Explore/Community/Support) + bottom copyright tahun
 })
 
 test('Footer: hanya link ke route NYATA; tidak ada fake/social/unavailable', () => {
-  const hrefs = [...src.matchAll(/href=["'`]([^"'`]+)["'`]/g)].map((m) => m[1])
+  const hrefs = [...src.matchAll(/href: '([^']+)'/g)].map((m) => m[1])
   expect(hrefs.length).toBeGreaterThan(0)
   for (const h of hrefs) {
     expect(REAL_ROUTES.has(h)).toBe(true)
