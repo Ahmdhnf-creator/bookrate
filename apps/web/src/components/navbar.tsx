@@ -84,7 +84,7 @@ export default async function Navbar() {
         {/* Brand */}
         <a href="/" className="flex items-center gap-2.5 rounded">
           <span className="flex h-9 w-9 items-center justify-center rounded bg-gradient-to-br from-home-purple via-home-pink to-home-orange text-home-on-primary shadow-sm">
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
               menu_book
             </span>
           </span>

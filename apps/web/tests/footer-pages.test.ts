@@ -22,10 +22,10 @@ test('footer placeholder pages exist + render "segera hadir" + link home', () =>
 })
 
 test('footer links include support placeholder routes (About omitted per HTML reference)', () => {
-  expect(footer).toMatch(new RegExp("href: '/help'"))
-  expect(footer).toMatch(new RegExp("href: '/contact'"))
-  expect(footer).toMatch(new RegExp("href: '/privacy'"))
-  expect(footer).toMatch(new RegExp("href: '/terms'"))
+  expect(footer).toMatch(/href: '\/help'/)
+  expect(footer).toMatch(/href: '\/contact'/)
+  expect(footer).toMatch(/href: '\/privacy'/)
+  expect(footer).toMatch(/href: '\/terms'/)
 })
 
 test('footer no BookRate', () => {

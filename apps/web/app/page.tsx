@@ -26,14 +26,14 @@ type RankedBook = {
 function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
   const sql =
     kind === 'popular'
-      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score, coalesce(round(avg(r.rating)::numeric, 1), 0)::float8 as rating, count(r.id)::bigint as review_count
+      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score, round(avg(r.rating)::numeric, 1)::float8 as rating, count(r.id)::bigint as review_count
          from public.books b
          left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id
          order by score desc, b.title asc, b.id asc
          limit 12`
       : `select b.id, b.title, b.authors, b.cover_url,
-                coalesce(max(r.updated_at), b.created_at) as last_at, coalesce(round(avg(r.rating)::numeric, 1), 0)::float8 as rating, count(r.id)::bigint as review_count
+                coalesce(max(r.updated_at), b.created_at) as last_at, round(avg(r.rating)::numeric, 1)::float8 as rating, count(r.id)::bigint as review_count
          from public.books b
          left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id

@@ -16,7 +16,7 @@ export type BookCardData = {
 export default function BookCard({ book }: { book: BookCardData }) {
   const inner = (
     <article
-      className={`group flex w-56 sm:w-60 flex-col gap-3 rounded-md border-t-4 border border-home-outline bg-white p-3 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 ${book.accent ?? 'border-t-home-blue'}`}
+      className={`group flex w-full flex-col gap-3 rounded-md border-t-4 border border-home-outline bg-white p-3 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 ${book.accent ?? 'border-t-home-blue'}`}
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-sm bg-home-surface-container">
         {book.cover_url ? (

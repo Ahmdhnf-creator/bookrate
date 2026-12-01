@@ -9,7 +9,7 @@ const carousel = readFileSync(
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
 
 test('BookCard design: w-56 sm:w-60, border-t-4, cover aspect-2/3, rating + review count', () => {
-  expect(card).toContain('w-56 sm:w-60')
+  expect(card).toContain('w-full')
   expect(card).toContain('border-t-4')
   expect(card).toContain('aspect-[2/3]')
   expect(card).toContain('rating')

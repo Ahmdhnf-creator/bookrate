@@ -33,11 +33,25 @@
   --color-home-secondary-text: #5A5F75;
   --color-home-outline: #E6DCCB;
   --color-home-outline-variant: #D4C6B0;
+  --color-home-on-secondary: #0A2338;
+  --color-home-on-pink-soft: #611738;
+  --color-home-on-turquoise-soft: #0E4245;
+  --color-home-on-orange-soft: #5C2A07;
+  --color-home-on-mint-soft: #114035;
+  --color-home-on-purple-soft: #3B1E6D;
+  --color-home-on-green-soft: #274712;
+  --color-home-on-yellow-soft: #4D3402;
+  --color-home-on-blue-soft: #143D66;
+  --color-home-on-lavender-soft: #362061;
+  --color-home-on-red-soft: #631625;
+  --color-home-surface-container: #F2E5D2;
   --color-home-on-primary: #FFFFFF;
   --color-home-on-accent: #3A2600;
   --color-home-on-coral-soft: #661D16;
   --font-home-display: 'Playfair Display', Georgia, serif;
   --font-home-body: 'DM Sans', system-ui, sans-serif;
+  --font-home-title: 'DM Sans', system-ui, sans-serif;
+  --font-home-label: 'DM Sans', system-ui, sans-serif;
 
   --color-accent: #5c7c6e;            /* sage kalem */
   --color-accent-foreground: #ffffff;
@@ -101,7 +115,7 @@
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-home-body), var(--font-sans);
   -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
