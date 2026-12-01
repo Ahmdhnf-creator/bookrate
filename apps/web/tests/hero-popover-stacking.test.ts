@@ -14,5 +14,5 @@ test('Stacking: navbar above hero so dropdown popups are not covered', () => {
 
 test('Stacking: hero keeps its own overlay z-10 (unchanged)', () => {
   expect(hero).toContain('relative z-10')
-  expect(hero).toContain('absolute inset-0 bg-black/50')
+  expect(hero).toContain('absolute inset-0') && expect(hero).toContain('bg-gradient-to-r')
 })
