@@ -70,8 +70,13 @@ export default async function NotificationCenter() {
   }).catch(() => ({ notifications: [] as NotifRow[], activities: [] as ActivityRow[] }))
 
   return (
-    <div className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-3 shadow-md">
-      <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-400">Notifikasi</h3>
+    <div className="w-80 max-w-[calc(100vw-2rem)] rounded-md border border-home-outline bg-white p-4 shadow-md">
+      <div className="flex items-center justify-between border-b border-home-outline pb-3">
+        <span className="text-sm font-medium">Notifications</span>
+        <a href="/notifications" className="text-xs font-medium text-home-blue hover:underline">
+          View All
+        </a>
+      </div>
       {data.notifications.length === 0 ? (
         <p className="text-sm text-gray-500">Belum ada notifikasi.</p>
       ) : (
@@ -103,7 +108,7 @@ export default async function NotificationCenter() {
         </ul>
       )}
 
-      <h3 className="mb-2 mt-4 text-xs font-medium uppercase tracking-wide text-gray-400">
+      <h3 className="mb-2 mt-4 border-t border-home-outline pt-3 text-xs font-medium uppercase tracking-wide text-home-secondary-text">
         Aktivitas Teman
       </h3>
       {data.activities.length === 0 ? (

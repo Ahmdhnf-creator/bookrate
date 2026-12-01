@@ -64,3 +64,10 @@ test('NotificationCenter: preview 5+5 + Lihat semua link to /notifications', () 
   expect(nc).toContain('Lihat semua')
   expect(nc).toContain('/books/${n.book_id}')
 })
+
+test('NotificationCenter popover: multi-color design header + View All', () => {
+  expect(nc).toContain('Notifications')
+  expect(nc).toContain('View All')
+  expect(nc).toContain('bg-white')
+  expect(nc).toContain('border-home-outline')
+})
