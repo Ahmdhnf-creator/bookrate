@@ -14,6 +14,8 @@ type RankedBook = {
   title: string
   authors: string[]
   cover_url: string | null
+  rating: number | null
+  review_count: bigint
 }
 
 /**
@@ -23,14 +25,14 @@ type RankedBook = {
 function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
   const sql =
     kind === 'popular'
-      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score
+      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score, coalesce(round(avg(r.rating)::numeric, 1), 0)::float8 as rating, count(r.id)::bigint as review_count
          from public.books b
          left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id
          order by score desc, b.title asc, b.id asc
          limit 12`
       : `select b.id, b.title, b.authors, b.cover_url,
-                coalesce(max(r.updated_at), b.created_at) as last_at
+                coalesce(max(r.updated_at), b.created_at) as last_at, coalesce(round(avg(r.rating)::numeric, 1), 0)::float8 as rating, count(r.id)::bigint as review_count
          from public.books b
          left join public.reviews r on r.book_id = b.id and r.deleted_at is null
          group by b.id
@@ -38,6 +40,17 @@ function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
          limit 12`
   return withPublicContext((tx) => tx.$queryRawUnsafe<RankedBook[]>(sql)).catch(() => [])
 }
+
+const ACCENTS = [
+  'border-t-home-blue',
+  'border-t-home-coral',
+  'border-t-home-purple',
+  'border-t-home-orange',
+  'border-t-home-pink',
+  'border-t-home-turquoise',
+  'border-t-home-mint',
+  'border-t-home-yellow',
+]
 
 export default async function HomePage() {
   const session = await getUserClaims()
@@ -56,8 +69,8 @@ export default async function HomePage() {
     : null
 
   const cards = (books: RankedBook[]) =>
-    books.map((b) => (
-      <div key={b.id} className="w-32 shrink-0 snap-center sm:w-40">
+    books.map((b, i) => (
+      <div key={b.id} className="w-56 shrink-0 snap-center sm:w-60">
         <BookCard
           book={{
             id: b.id,
@@ -65,6 +78,9 @@ export default async function HomePage() {
             authors: b.authors,
             cover_url: b.cover_url,
             href: `/books/${b.id}`,
+            rating: b.rating,
+            reviewCount: Number(b.review_count ?? 0),
+            accent: ACCENTS[i % ACCENTS.length],
           }}
         />
       </div>
@@ -86,7 +102,11 @@ export default async function HomePage() {
           )}
         </div>
 
-        <BookCarousel title="Most Popular" href="/books?sort=popular">
+        <BookCarousel
+          title="Most Popular"
+          subtitle="Beloved titles most frequently shelved and rated by our community."
+          href="/books?sort=popular"
+        >
           {mostPopular.length === 0 ? (
             <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku populer.</p>
           ) : (
@@ -94,7 +114,11 @@ export default async function HomePage() {
           )}
         </BookCarousel>
 
-        <BookCarousel title="Last Evaluated" href="/books?sort=evaluated">
+        <BookCarousel
+          title="Last Evaluated"
+          subtitle="Freshly rated and reviewed by readers across Readora today."
+          href="/books?sort=evaluated"
+        >
           {lastEvaluated.length === 0 ? (
             <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku yang dievaluasi.</p>
           ) : (
