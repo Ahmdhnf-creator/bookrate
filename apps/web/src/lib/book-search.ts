@@ -84,13 +84,13 @@ async function searchOpenLibrary(q: string): Promise<BookCandidate[]> {
     .filter(hasIdentifier)
 }
 
-/** Google Books keyless + Open Library fallback. */
+/** Open Library sebagai sumber utama; Google Books fallback saat kosong/gagal. */
 export async function searchBooks(q: string): Promise<BookCandidate[]> {
   try {
-    const google = await searchGoogle(q)
-    if (google.length > 0) return google
+    const ol = await searchOpenLibrary(q)
+    if (ol.length > 0) return ol
   } catch {
-    // fallback
+    // fallback ke Google
   }
-  return searchOpenLibrary(q)
+  return searchGoogle(q)
 }
