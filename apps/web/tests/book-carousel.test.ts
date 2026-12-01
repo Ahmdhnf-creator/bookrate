@@ -14,8 +14,7 @@ test('BookCarousel: client component, arrows scrollBy, no fake links', () => {
   expect(carousel).toContain('type="button"')
   expect(carousel).toContain('aria-label')
   expect(carousel).toContain('overflow-x-auto')
-  expect(carousel).toContain('rounded-2xl')
-  expect(carousel).toContain('bg-white')
+  expect(carousel).toContain('rounded-full')
   expect(carousel).not.toContain('href="#"')
 })
 
@@ -23,7 +22,7 @@ test('BookCarousel: props title/href/children + See All link', () => {
   expect(carousel).toMatch(/title:\s*string/)
   expect(carousel).toMatch(/href\?:\s*string/)
   expect(carousel).toContain('children')
-  expect(carousel).toContain('Lihat semua')
+  expect(carousel).toContain('See All')
 })
 
 test('public-context: fixed zero UUID under RLS (no owner bypass)', () => {
