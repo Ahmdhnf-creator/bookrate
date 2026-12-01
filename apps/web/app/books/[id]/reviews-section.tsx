@@ -13,6 +13,7 @@ export type ReviewView = {
   created_at: string
   likesCount: number
   likedByMe: boolean
+  followingByMe: boolean
   comments: { id: string; user_id: string; content: string; created_at: string }[]
 }
 
@@ -71,7 +72,7 @@ function ReviewCard({
   const [count, setCount] = useState(review.likesCount)
   const [comments, setComments] = useState(review.comments)
   const [text, setText] = useState('')
-  const [following, setFollowing] = useState(false)
+  const [following, setFollowing] = useState(review.followingByMe)
 
   const author = profiles?.get(review.user_id)
   const date = (s: string) => s.slice(0, 10)
@@ -109,8 +110,9 @@ function ReviewCard({
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  await toggleFollow(review.user_id)
-                  setFollowing(!following)
+                  const r = await toggleFollow(review.user_id)
+                  if (r.status === 'following') setFollowing(true)
+                  else if (r.status === 'unfollowed') setFollowing(false)
                 })
               }
               className="rounded-full bg-home-lavender-soft px-3.5 py-1 text-xs font-medium text-home-on-lavender-soft hover:opacity-90"

@@ -22,8 +22,8 @@ test('Notifications page: raw SQL RLS + 50 rows + joined book_id (not review_id)
   )
   expect(src).toContain('r.book_id')
   expect(src.toLowerCase()).toContain('limit 50')
-  expect(src).toContain('/books/${n.book_id}')
-  expect(src).not.toContain('/books/${n.review_id}')
+  expect(src).toContain('/books/' + '$' + '{n.book_id}')
+  expect(src).not.toContain('/books/' + '$' + '{n.review_id}')
 })
 
 test('Notifications page: real links + empty state + no BookRate', () => {

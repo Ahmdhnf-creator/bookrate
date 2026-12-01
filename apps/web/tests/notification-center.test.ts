@@ -52,8 +52,8 @@ test('NotificationCenter: "lihat" uses joined book_id, NOT review_id (valid /boo
   const norm = nc.toLowerCase().replace(/\s+/g, ' ')
   expect(norm).toContain('left join public.reviews r on r.id = n.review_id')
   expect(norm).toContain('r.book_id')
-  expect(nc).toContain('/books/${n.book_id}')
-  expect(nc).not.toContain('/books/${n.review_id}')
+  expect(nc).toContain('/books/' + '$' + '{n.book_id}')
+  expect(nc).not.toContain('/books/' + '$' + '{n.review_id}')
 })
 
 test('NotificationCenter: preview 5+5 + Lihat semua link to /notifications', () => {
@@ -62,7 +62,7 @@ test('NotificationCenter: preview 5+5 + Lihat semua link to /notifications', () 
   expect(norm).not.toContain('limit 10')
   expect(nc).toContain('href="/notifications"')
   expect(nc).toContain('Lihat semua')
-  expect(nc).toContain('/books/${n.book_id}')
+  expect(nc).toContain('/books/' + '$' + '{n.book_id}')
 })
 
 test('NotificationCenter popover: multi-color design header + View All', () => {

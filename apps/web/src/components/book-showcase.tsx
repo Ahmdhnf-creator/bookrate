@@ -2,6 +2,7 @@ import type { reading_status } from '@bookrate/db'
 import BookActions from '../../app/books/[id]/book-actions'
 import FavoriteButton from '../../app/books/[id]/favorite-button'
 import ProfileFooter from './profile-footer'
+import ProgressControl from './progress-control'
 
 export type ShowcaseBook = {
   id: string
@@ -117,9 +118,7 @@ export default function BookShowcase({
                   <BookActions bookId={book.id} yourRating={yourRating} yourStatus={yourStatus} />
                 </div>
                 <div className="border-t border-home-outline pt-4">
-                  <p className="text-sm text-home-secondary-text">
-                    Halaman dibaca: <b className="text-home-dark-text">{progress}</b>
-                  </p>
+                  <ProgressControl bookId={book.id} initial={progress} />
                 </div>
               </div>
             </div>

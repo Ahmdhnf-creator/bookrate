@@ -6,7 +6,7 @@ import { rateBook, setLibraryStatus } from './review-actions'
 
 const STATUS_LABEL: Record<reading_status, string> = {
   WANT_TO_READ: 'Want to Read',
-  READING: 'Reading',
+  READING: 'Currently Reading',
   FINISHED: 'Finished',
 }
 
@@ -22,58 +22,53 @@ export default function BookActions({
   const [pending, start] = useTransition()
 
   return (
-    <div className="space-y-4 rounded-2xl  shadow-sm bg-gray-50 p-4">
-      {/* Rating */}
-      <div>
-        <p className="text-sm font-medium text-gray-700">
-          Rating kamu {yourRating ? `(${yourRating})` : ''}
-        </p>
-        <div className="mt-1 flex gap-1">
-          {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((v) => (
-            <button
-              type="button"
-              key={v}
-              disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  await rateBook(bookId, v)
-                })
-              }
-              className={`rounded px-2 py-1 text-xs ${yourRating === v ? 'bg-accent text-white' : 'bg-white  hover:bg-gray-100'}`}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-1 rounded-full border border-home-outline bg-white px-3 py-1.5">
+        {[1, 2, 3, 4, 5].map((v) => (
+          <button
+            key={v}
+            type="button"
+            disabled={pending}
+            aria-label={`Beri rating ${v}`}
+            onClick={() =>
+              start(async () => {
+                await rateBook(bookId, v)
+              })
+            }
+            className={`p-0.5 ${yourRating !== null && v <= yourRating ? 'text-home-yellow' : 'text-home-outline-variant'}`}
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              star
+            </span>
+          </button>
+        ))}
       </div>
-      {/* My Library */}
-      <div>
-        <p className="text-sm font-medium text-gray-700">
-          My Library {yourStatus ? `(${STATUS_LABEL[yourStatus]})` : ''}
-        </p>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {(Object.keys(STATUS_LABEL) as reading_status[]).map((s) => (
-            <button
-              type="button"
-              key={s}
-              disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  await setLibraryStatus(bookId, s)
-                })
-              }
-              className={`rounded px-3 py-1.5 text-sm ${yourStatus === s ? 'bg-accent text-white' : 'bg-white  hover:bg-gray-100'}`}
-            >
-              {STATUS_LABEL[s]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="text-xs text-gray-400">
-        <a href="/books/library" className="text-accent hover:underline">
-          Lihat My Library
-        </a>
-      </p>
+
+      {(Object.keys(STATUS_LABEL) as reading_status[]).map((s) => (
+        <button
+          key={s}
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              await setLibraryStatus(bookId, s)
+            })
+          }
+          className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+            yourStatus === s
+              ? 'bg-home-orange text-home-on-orange-soft'
+              : 'border border-home-outline bg-white text-home-secondary-text hover:bg-home-mint-soft'
+          }`}
+        >
+          {STATUS_LABEL[s]}
+        </button>
+      ))}
+      <a
+        href="/books/library"
+        className="self-center text-xs font-medium text-home-purple hover:underline"
+      >
+        My Library
+      </a>
     </div>
   )
 }

@@ -33,6 +33,14 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       take: 50,
     })
     const reviewIds = reviewRows.map((r) => r.id)
+    const followingRows = await tx.follows.findMany({
+      where: {
+        follower_id: claims.sub,
+        following_id: { in: [...new Set(reviewRows.map((r) => r.user_id))] },
+      },
+      select: { following_id: true },
+    })
+    const followingIds = new Set(followingRows.map((f) => f.following_id))
     const likes = reviewIds.length
       ? await tx.likes.findMany({ where: { review_id: { in: reviewIds } } })
       : []
@@ -59,6 +67,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
       created_at: r.created_at.toISOString(),
       likesCount: likes.filter((l) => l.review_id === r.id).length,
       likedByMe: likes.some((l) => l.review_id === r.id && l.user_id === claims.sub),
+      followingByMe: followingIds.has(r.user_id),
       comments: commentRows
         .filter((c) => c.review_id === r.id)
         .map((c) => ({
@@ -124,7 +133,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ id:
         favorited={favorited}
       />
 
-      <EvaluationPanel bookId={book.id} />
+      <EvaluationPanel bookId={book.id} yourRating={yourRating} />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center justify-between">

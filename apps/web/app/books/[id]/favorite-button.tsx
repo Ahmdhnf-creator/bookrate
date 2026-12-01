@@ -22,7 +22,7 @@ export default function FavoriteButton({
           if (r.status !== 'unauthenticated') setFav(r.status === 'favorited')
         })
       }
-      className={`rounded-2xl px-4 py-2 text-sm font-medium transition ${fav ? 'bg-red-50 text-red-600  ' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+      className={`rounded-full border border-home-red px-4 py-2 text-sm font-medium transition ${fav ? 'bg-home-pink text-home-on-pink-soft' : 'bg-white text-home-secondary-text hover:bg-home-pink-soft'}`}
     >
       {fav ? '★ Favorit' : '☆ Tandai Favorit'}
     </button>

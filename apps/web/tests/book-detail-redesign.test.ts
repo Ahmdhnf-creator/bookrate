@@ -14,10 +14,10 @@ const evalPanel = readFileSync(
   'utf8',
 )
 
-test('updateProgress: server action, claims, clamp progress, library_entries.update', () => {
+test('updateProgress: server action, claims, clamp progress, library_entries.upsert', () => {
   expect(actions).toContain('export async function updateProgress')
   expect(actions).toContain('getUserClaims')
-  expect(actions).toContain('library_entries.update')
+  expect(actions).toContain('library_entries.upsert')
   expect(actions).toContain('progress')
   expect(actions).toMatch(/clamp|Math\.max|Math\.min/)
 })
@@ -28,12 +28,12 @@ test('BookShowcase: mint band + breadcrumb + cover + badges + rating + progress'
   expect(showcase).toContain('/books')
   expect(showcase).toContain('border-home-turquoise')
   expect(showcase).toContain('star')
-  expect(showcase).toContain('Halaman')
+  expect(showcase).toContain('<ProgressControl')
 })
 
-test('EvaluationPanel: 5 star buttons + rateBook + review textarea + Publish Review', () => {
+test('EvaluationPanel: 5 star buttons + publishReview + review textarea + Publish Review', () => {
   expect(evalPanel).toContain("'use client'")
-  expect(evalPanel).toContain('rateBook')
+  expect(evalPanel).toContain('publishReview')
   expect(evalPanel).toContain('Publish Review')
   expect(evalPanel).toContain('textarea')
   expect(evalPanel).toMatch(/\[1, 2, 3, 4, 5\]/)

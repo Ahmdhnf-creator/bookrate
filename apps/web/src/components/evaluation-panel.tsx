@@ -1,12 +1,18 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { rateBook } from '../../app/books/[id]/review-actions'
+import { publishReview } from '../../app/books/[id]/review-actions'
 
 const STARS = [1, 2, 3, 4, 5]
 
-export default function EvaluationPanel({ bookId }: { bookId: string }) {
-  const [rating, setRating] = useState<number | null>(null)
+export default function EvaluationPanel({
+  bookId,
+  yourRating,
+}: {
+  bookId: string
+  yourRating: number | null
+}) {
+  const [rating, setRating] = useState<number | null>(yourRating)
   const [text, setText] = useState('')
   const [msg, setMsg] = useState<string | null>(null)
   const [pending, start] = useTransition()
@@ -26,15 +32,9 @@ export default function EvaluationPanel({ bookId }: { bookId: string }) {
               key={n}
               type="button"
               disabled={pending}
-              aria-label={`${n} bintang`}
-              onClick={() =>
-                start(async () => {
-                  await rateBook(bookId, n)
-                  setRating(n)
-                  setMsg(`Rating tersimpan: ${n} bintang`)
-                })
-              }
-              className="p-1 text-home-yellow"
+              aria-label={`Beri ${n} bintang`}
+              onClick={() => setRating(n)}
+              className={`p-1 ${rating !== null && n <= rating ? 'text-home-yellow' : 'text-home-outline-variant'}`}
             >
               <span className="material-symbols-outlined text-2xl" aria-hidden="true">
                 star
@@ -43,7 +43,7 @@ export default function EvaluationPanel({ bookId }: { bookId: string }) {
           ))}
         </div>
         <p className="text-sm text-home-dark-text">
-          {msg ?? (rating ? `Rating kamu: ${rating} bintang` : 'Belum ada rating')}
+          {msg ?? (rating ? `Rating kamu: ${rating} dari 5 bintang` : 'Belum ada rating')}
         </p>
       </div>
 
@@ -51,8 +51,21 @@ export default function EvaluationPanel({ bookId }: { bookId: string }) {
         className="flex flex-col gap-4 lg:col-span-8"
         onSubmit={(e) => {
           e.preventDefault()
-          setMsg('Ulasan dikirim.')
-          setText('')
+          if (rating === null || !text.trim()) {
+            setMsg('Pilih rating dan tulis ulasan terlebih dahulu.')
+            return
+          }
+          start(async () => {
+            const r = await publishReview(bookId, rating, text)
+            if (r.status === 'saved') {
+              setMsg('Ulasan tersimpan.')
+              setText('')
+            } else if (r.status === 'invalid') {
+              setMsg('Ulasan tidak valid.')
+            } else {
+              setMsg('Gagal menyimpan ulasan.')
+            }
+          })
         }}
       >
         <label className="flex flex-col gap-2">
