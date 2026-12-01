@@ -79,6 +79,27 @@ describe('searchBooks (Open Library ONLY)', () => {
     expect(r[0].published_date).toBe('1999')
   })
 
+  test('Open Library transport rejection → [] tanpa fallback Google', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      throw new Error('network')
+    }) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
+  })
+
+  test('Open Library invalid JSON → []', async () => {
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        json: async () => {
+          throw new Error('bad json')
+        },
+      }) as unknown as Response) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+  })
+
   test('drop kandidat tanpa identifier', async () => {
     globalThis.fetch = (async () => ol([{ title: 'no-id', author_name: [] }])) as typeof fetch
     expect(await searchBooks('x')).toEqual([])
