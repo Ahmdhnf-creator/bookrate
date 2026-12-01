@@ -7,132 +7,92 @@ afterEach(() => {
   delete process.env.GOOGLE_BOOKS_API_KEY
 })
 
-const olEmpty = () => ({ ok: true, json: async () => ({ docs: [] }) }) as unknown as Response
-const googleEmpty = () => ({ ok: false, json: async () => ({}) }) as unknown as Response
+const ol = (docs: unknown[]) => ({ ok: true, json: async () => ({ docs }) }) as unknown as Response
+const olFail = () => ({ ok: false, json: async () => ({}) }) as unknown as Response
 
-describe('searchBooks (Open Library utama + Google Books fallback)', () => {
-  test('Open Library dipanggil lebih dulu dan hasilnya dipakai', async () => {
+describe('searchBooks (Open Library ONLY)', () => {
+  test('Open Library dipanggil sekali; tidak ada Google fallback', async () => {
     const urls: string[] = []
     globalThis.fetch = (async (url: string) => {
       urls.push(url)
-      return {
-        ok: true,
-        json: async () => ({
-          docs: [{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }],
-        }),
-      } as unknown as Response
+      return ol([{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }])
     }) as typeof fetch
     const r = await searchBooks('hello')
     expect(urls[0]).toContain('https://openlibrary.org/search.json')
-    expect(urls.length).toBe(1) // Google tidak dipanggil saat OL punya hasil
+    expect(urls.length).toBe(1)
+    expect(urls.join(' ')).not.toContain('googleapis.com')
     expect(r[0].source).toBe('openlibrary')
     expect(r[0].openlibrary_id).toBe('/works/OL1W')
+    expect(r[0].isbn13).toBe('9780000000001')
+    expect(r[0].categories).toEqual([])
   })
 
-  test('fallback Google saat Open Library kosong', async () => {
+  test('Open Library kosong → [] tanpa fallback Google', async () => {
     let calls = 0
-    globalThis.fetch = (async (url: string) => {
+    globalThis.fetch = (async () => {
       calls++
-      if (url.includes('openlibrary')) return olEmpty()
-      return {
-        ok: true,
-        json: async () => ({
-          items: [{ id: 'gb-1', volumeInfo: { title: 'G', authors: ['A'] } }],
-        }),
-      } as unknown as Response
+      return ol([])
     }) as typeof fetch
-    const r = await searchBooks('x')
-    expect(calls).toBe(2)
-    expect(r[0].source).toBe('google')
-    expect(r[0].google_books_id).toBe('gb-1')
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
   })
 
-  test('fallback Google saat Open Library error', async () => {
-    globalThis.fetch = (async (url: string) => {
-      if (url.includes('openlibrary'))
-        return { ok: false, json: async () => ({}) } as unknown as Response
-      return {
-        ok: true,
-        json: async () => ({ items: [{ id: 'gb-x', volumeInfo: { title: 'T' } }] }),
-      } as unknown as Response
+  test('Open Library error → [] tanpa fallback Google', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      return olFail()
     }) as typeof fetch
-    const r = await searchBooks('x')
-    expect(r[0].google_books_id).toBe('gb-x')
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
   })
 
-  test('Google keyless: URL tanpa key, map volumeInfo + isbn', async () => {
-    globalThis.fetch = (async (url: string) => {
-      if (url.includes('openlibrary')) return olEmpty()
-      return {
-        ok: true,
-        json: async () => ({
-          items: [
-            {
-              id: 'gb-1',
-              volumeInfo: {
-                title: 'Judul',
-                authors: ['A'],
-                industryIdentifiers: [
-                  { type: 'ISBN_10', identifier: '1234567890' },
-                  { type: 'ISBN_13', identifier: '9781234567890' },
-                ],
-                categories: ['Fiction'],
-              },
-            },
-          ],
-        }),
-      } as unknown as Response
-    }) as typeof fetch
-    const r = await searchBooks('hello')
-    expect(r[0].isbn10).toBe('1234567890')
-    expect(r[0].isbn13).toBe('9781234567890')
-    expect(r[0].categories).toEqual(['Fiction'])
-  })
-
-  test('Google pakai key server-only bila GOOGLE_BOOKS_API_KEY di-set', async () => {
-    process.env.GOOGLE_BOOKS_API_KEY = 'SERVERKEY123'
-    let url = ''
-    globalThis.fetch = (async (u: string) => {
-      url = u
-      if (u.includes('openlibrary')) return olEmpty()
-      return {
-        ok: true,
-        json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }),
-      } as unknown as Response
-    }) as typeof fetch
-    await searchBooks('x')
-    expect(url).toContain('key=SERVERKEY123')
-  })
-
-  test('Open Library: cover_i -> covers.openlibrary.org; tanpa cover aman', async () => {
+  test('cover_i -> covers.openlibrary.org; tanpa cover aman', async () => {
     globalThis.fetch = (async () =>
-      ({
-        ok: true,
-        json: async () => ({
-          docs: [
-            {
-              key: '/works/OL2W',
-              title: 'A',
-              author_name: ['B'],
-              isbn: ['9780000000002'],
-              cover_i: 12345,
-            },
-            { key: '/works/OL3W', title: 'B', author_name: ['C'], isbn: ['9780000000003'] },
-          ],
-        }),
-      }) as unknown as Response) as typeof fetch
+      ol([
+        {
+          key: '/works/OL2W',
+          title: 'A',
+          author_name: ['B'],
+          isbn: ['9780000000002'],
+          cover_i: 12345,
+        },
+        { key: '/works/OL3W', title: 'B', author_name: ['C'], isbn: ['9780000000003'] },
+      ])) as typeof fetch
     const r = await searchBooks('x')
     expect(r[0].cover_url).toBe('https://covers.openlibrary.org/b/id/12345-M.jpg')
     expect(r[1].cover_url).toBeUndefined()
   })
 
-  test('drop kandidat tanpa identifier', async () => {
+  test('first_publish_year → published_date string', async () => {
     globalThis.fetch = (async () =>
-      ({
-        ok: true,
-        json: async () => ({ docs: [{ title: 'no-id', author_name: [] }] }),
-      }) as unknown as Response) as typeof fetch
+      ol([
+        {
+          key: '/works/OL9W',
+          title: 'T',
+          author_name: [],
+          first_publish_year: 1999,
+          isbn: ['9780000000009'],
+        },
+      ])) as typeof fetch
     const r = await searchBooks('x')
-    expect(r.length).toBe(0)
+    expect(r[0].published_date).toBe('1999')
+  })
+
+  test('drop kandidat tanpa identifier', async () => {
+    globalThis.fetch = (async () => ol([{ title: 'no-id', author_name: [] }])) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+  })
+
+  test('GOOGLE_BOOKS_API_KEY tidak dipakai', async () => {
+    process.env.GOOGLE_BOOKS_API_KEY = 'SHOULD_NOT_LEAK'
+    let url = ''
+    globalThis.fetch = (async (u: string) => {
+      url = u
+      return ol([{ key: '/works/OL1W', title: 'T', isbn: ['9780000000001'] }])
+    }) as typeof fetch
+    await searchBooks('x')
+    expect(url).not.toContain('SHOULD_NOT_LEAK')
+    expect(url).not.toContain('key=')
   })
 })
