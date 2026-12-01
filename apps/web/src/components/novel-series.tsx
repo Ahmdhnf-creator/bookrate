@@ -1,4 +1,4 @@
-import { searchBooksServer } from '../app/books/new/search'
+import { searchBooksServer } from '../../app/books/new/search'
 import OpenBookCard from './open-book-card'
 
 const SERIES: Record<string, { title: string; author: string; desc: string; query: string }> = {
@@ -41,8 +41,8 @@ export default async function NovelSeries({
   searchParams: Promise<{ series?: string }>
 }) {
   const { series: keyParam } = await searchParams
-  const key = keyParam && SERIES[keyParam] ? keyParam : 'bumi'
-  const info = SERIES[key]
+  const key: string = keyParam && keyParam in SERIES ? keyParam : 'bumi'
+  const info: { title: string; author: string; desc: string; query: string } = SERIES[key]!
 
   let books: Awaited<ReturnType<typeof searchBooksServer>> = []
   try {

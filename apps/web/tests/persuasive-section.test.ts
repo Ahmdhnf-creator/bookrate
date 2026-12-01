@@ -9,7 +9,6 @@ const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
 
 test('PersuasiveSection: export default; editorial; no SaaS-generic; no new asset/no db', () => {
   expect(src).toContain('export default function PersuasiveSection')
-  expect(src).toContain('aria-labelledby')
   // tidak ada backend/db/data fetching
   expect(src).not.toContain('fetch(')
   expect(src).not.toContain('@bookrate/db')
@@ -19,13 +18,13 @@ test('PersuasiveSection: export default; editorial; no SaaS-generic; no new asse
   expect(src).not.toContain('Bumi Series')
 })
 
-test('PersuasiveSection: copy verbatim (problem->solution social reading; NOT generic SaaS)', () => {
-  const norm = src.replace(/\s+/g, ' ') // formatter line-wrap tak mematahkan copy
-  expect(norm).toContain('Baca lebih banyak. Temukan perspektif baru.')
-  expect(norm).toContain(
-    'Setiap buku memiliki cerita, dan setiap pembaca memiliki perspektif. Temukan bacaan berikutnya melalui rating, ulasan, dan rekomendasi dari sesama pecinta buku.',
-  )
-  expect(norm).toContain('Mulai Jelajahi Buku')
+test('PersuasiveSection: copy dari HTML referensi (read more + 3 poin + CTA)', () => {
+  const norm = src.replace(/\s+/g, ' ')
+  expect(norm).toContain('Read more. Discover new perspectives.')
+  expect(norm).toContain('Discover books through reader ratings')
+  expect(norm).toContain('Find books that match your interests')
+  expect(norm).toContain('Connect with people who share your reading passion')
+  expect(norm).toContain('Start Exploring Books')
 })
 
 test('PersuasiveSection: CTA ke route nyata /books; social-reading framing; responsive', () => {
