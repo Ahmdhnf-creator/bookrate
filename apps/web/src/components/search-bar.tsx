@@ -18,21 +18,29 @@ export default function SearchBar({
         e.preventDefault()
         router.push(`/books?q=${encodeURIComponent(q.trim())}`)
       }}
-      className="flex w-full gap-2"
+      className="flex flex-col gap-3 sm:flex-row sm:items-center"
     >
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={placeholder}
-        aria-label="Cari buku"
-        className="w-full rounded-2xl  px-4 py-3 text-sm focus:   "
-      />
+      <div className="relative flex flex-1 items-center">
+        <span
+          className="material-symbols-outlined pointer-events-none absolute left-4 text-lg text-home-secondary-text"
+          aria-hidden="true"
+        >
+          search
+        </span>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={placeholder}
+          aria-label="Cari buku"
+          className="w-full rounded border border-home-outline-variant bg-white py-3.5 pl-12 pr-4 text-base text-home-dark-text placeholder:text-home-secondary-text focus:border-home-yellow focus:ring-2 focus:ring-home-yellow"
+        />
+      </div>
       <button
         type="submit"
-        className="rounded-2xl bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent/90"
+        className="inline-flex items-center justify-center gap-2 rounded bg-home-yellow px-7 py-3.5 text-sm font-medium text-home-on-accent transition-colors hover:bg-home-orange hover:text-home-on-orange-soft"
       >
-        Search
+        Search Books
       </button>
     </form>
   )
