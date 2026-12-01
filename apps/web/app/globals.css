@@ -2,6 +2,43 @@
 
 /* ===== Kalem: warm neutral + sage accent + no sharp corners ===== */
 @theme {
+  /* ===== Full-color Readora design tokens (dari HTML/CSS referensi) ===== */
+  --color-home-purple: #8957D8;
+  --color-home-pink: #F078A8;
+  --color-home-blue: #4D9DE0;
+  --color-home-yellow: #F5C542;
+  --color-home-orange: #F28C45;
+  --color-home-red: #E85D75;
+  --color-home-mint: #50BFA5;
+  --color-home-green: #75B84A;
+  --color-home-lavender: #B69AE8;
+  --color-home-coral: #FF796C;
+  --color-home-turquoise: #35BFC4;
+  --color-home-cream: #FFF5E6;
+  --color-home-deep-navy: #1D243B;
+  --color-home-deep-sapphire: #1B3A5C;
+  --color-home-sapphire-container: #274F7A;
+  --color-home-purple-soft: #F2ECFC;
+  --color-home-pink-soft: #FDEBF2;
+  --color-home-blue-soft: #EBF4FC;
+  --color-home-yellow-soft: #FEF6DF;
+  --color-home-orange-soft: #FDF0E6;
+  --color-home-red-soft: #FCECEF;
+  --color-home-mint-soft: #E8F7F3;
+  --color-home-green-soft: #EFF7E8;
+  --color-home-lavender-soft: #F3EFFB;
+  --color-home-coral-soft: #FFECEA;
+  --color-home-turquoise-soft: #E7F8F9;
+  --color-home-dark-text: #1F2233;
+  --color-home-secondary-text: #5A5F75;
+  --color-home-outline: #E6DCCB;
+  --color-home-outline-variant: #D4C6B0;
+  --color-home-on-primary: #FFFFFF;
+  --color-home-on-accent: #3A2600;
+  --color-home-on-coral-soft: #661D16;
+  --font-home-display: 'Playfair Display', Georgia, serif;
+  --font-home-body: 'DM Sans', system-ui, sans-serif;
+
   --color-accent: #5c7c6e;            /* sage kalem */
   --color-accent-foreground: #ffffff;
   --color-background: #f8f6f2;         /* latar hangat lembut */
@@ -38,6 +75,21 @@
   --ring: 0 0% 3.9%;
   --radius: 0.5rem;
 }
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 * {
   border-width: 0;
