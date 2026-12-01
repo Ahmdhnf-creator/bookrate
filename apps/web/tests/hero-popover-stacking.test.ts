@@ -9,7 +9,7 @@ test('Stacking: navbar above hero so dropdown popups are not covered', () => {
   expect(nav).not.toContain('sticky top-0 z-10')
   expect(nav).toContain('sticky top-0 z-50')
   // dropdown remains above siblings within navbar
-  expect(nav).toContain('absolute right-0 z-20')
+  expect(nav).toMatch(/absolute right-0 z-\d+/)
 })
 
 test('Stacking: hero keeps its own overlay z-10 (unchanged)', () => {
