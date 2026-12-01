@@ -20,7 +20,7 @@ type RankedBook = {
 }
 
 /**
- * Ranking dari data penilaian nyata di database (bukan proxy Google Books).
+ * Ranking dari data penilaian nyata di database.
  * Masih lewat public viewer context → RLS SELECT policy aktif.
  */
 function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {

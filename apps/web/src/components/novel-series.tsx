@@ -126,10 +126,7 @@ export default async function NovelSeries({
                 <p className="text-home-cream/80">Belum ada buku untuk seri ini.</p>
               ) : (
                 books.map((b, i) => (
-                  <div
-                    key={b.google_books_id ?? b.openlibrary_id ?? i}
-                    className="w-40 shrink-0 sm:w-44"
-                  >
+                  <div key={b.openlibrary_id ?? i} className="w-40 shrink-0 sm:w-44">
                     <OpenBookCard candidate={b} />
                   </div>
                 ))

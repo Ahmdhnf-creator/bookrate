@@ -8,7 +8,7 @@ export default async function AddBookPage() {
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-8">
-      <PageHeader title="Tambah Buku Baru" subtitle="Cari buku via Google Books / Open Library" />
+      <PageHeader title="Tambah Buku Baru" subtitle="Cari buku via Open Library" />
       <BookSearch claims={session} />
     </section>
   )

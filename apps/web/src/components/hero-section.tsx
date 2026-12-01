@@ -32,7 +32,7 @@ export default function HeroSection() {
             Thousands of books are waiting to be discovered.
           </h1>
           <p className="max-w-prose text-lg text-home-cream/90">
-            Cari, temukan, dan simpan buku dari Google Books.
+            Cari, temukan, dan simpan buku dari Open Library.
           </p>
 
           <div className="mt-2 max-w-2xl">

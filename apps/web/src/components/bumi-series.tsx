@@ -45,10 +45,7 @@ export default async function BumiSeries() {
             <p className="text-white/80">Belum ada rekomendasi.</p>
           ) : (
             books.map((b, i) => (
-              <div
-                key={b.google_books_id ?? b.openlibrary_id ?? i}
-                className="w-32 shrink-0 snap-center sm:w-40"
-              >
+              <div key={b.openlibrary_id ?? i} className="w-32 shrink-0 snap-center sm:w-40">
                 <OpenBookCard candidate={b} />
               </div>
             ))

@@ -6,7 +6,7 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
-      // Google Books covers
+      // Legacy stored cover hosts
       { protocol: 'http', hostname: 'books.google.com' },
       { protocol: 'https', hostname: 'books.google.com' },
       { protocol: 'https', hostname: 'books.googleusercontent.com' },

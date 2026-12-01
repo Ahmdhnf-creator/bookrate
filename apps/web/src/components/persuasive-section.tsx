@@ -10,7 +10,7 @@ export default function PersuasiveSection() {
       icon: 'bookmarks',
       dot: 'bg-home-turquoise text-home-on-turquoise-soft',
       title: 'Find books that match your interests',
-      desc: 'Explore curated lists, literary genres, and Google Books archives.',
+      desc: 'Explore curated lists and literary genres.',
     },
     {
       icon: 'diversity_3',

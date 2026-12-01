@@ -96,7 +96,7 @@ export default async function BooksPage({
           <p className="text-sm text-home-secondary-text tabular-nums">
             Menampilkan{' '}
             <b className="text-home-dark-text">{cards.length + liveCards.length} buku</b> dari
-            Readora &amp; Google Books
+            Readora &amp; Open Library
           </p>
         </div>
 
@@ -109,10 +109,7 @@ export default async function BooksPage({
               />
             ))}
             {liveCards.map((c, i) => (
-              <OpenBookCard
-                key={`live-${c.google_books_id ?? c.openlibrary_id ?? i}`}
-                candidate={c}
-              />
+              <OpenBookCard key={`live-${c.openlibrary_id ?? i}`} candidate={c} />
             ))}
           </section>
         ) : (
@@ -126,7 +123,7 @@ export default async function BooksPage({
               Tidak ada buku yang cocok
             </h2>
             <p className="mt-2 text-base text-home-secondary-text">
-              Coba judul atau penulis lain, atau tambahkan buku dari Google Books ke Readora.
+              Coba judul atau penulis lain, atau tambahkan buku dari Open Library ke Readora.
             </p>
             <a
               href="/books/new"
@@ -135,7 +132,7 @@ export default async function BooksPage({
               <span className="material-symbols-outlined text-base" aria-hidden="true">
                 add
               </span>
-              Tambah buku dari Google Books
+              Tambah buku dari Open Library
             </a>
           </div>
         )}
