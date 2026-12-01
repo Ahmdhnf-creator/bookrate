@@ -6,9 +6,11 @@ import { useState } from 'react'
 export default function SearchBar({
   defaultValue = '',
   placeholder = 'Cari judul, penulis, atau ISBN…',
+  tone = 'yellow',
 }: {
   defaultValue?: string
   placeholder?: string
+  tone?: 'yellow' | 'blue'
 }) {
   const [q, setQ] = useState(defaultValue)
   const router = useRouter()
@@ -38,7 +40,7 @@ export default function SearchBar({
       </div>
       <button
         type="submit"
-        className="inline-flex items-center justify-center gap-2 rounded bg-home-yellow px-7 py-3.5 text-sm font-medium text-home-on-accent transition-colors hover:bg-home-orange hover:text-home-on-orange-soft"
+        className={`inline-flex items-center justify-center gap-2 rounded px-7 py-3.5 text-sm font-medium transition-colors ${tone === 'blue' ? 'bg-home-blue text-home-on-secondary hover:bg-home-turquoise' : 'bg-home-yellow text-home-on-accent hover:bg-home-orange hover:text-home-on-orange-soft'}`}
       >
         Search Books
       </button>
