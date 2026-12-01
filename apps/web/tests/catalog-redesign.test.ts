@@ -35,3 +35,18 @@ test('SearchBar: token home-* + search icon', () => {
   expect(search).toContain('bg-home-blue')
   expect(search).toContain('Cari judul, penulis, atau ISBN')
 })
+
+const page = readFileSync(new URL('../app/books/page.tsx', import.meta.url), 'utf8')
+
+test('Catalog page: header/filters + 4-col grid + rating agregat + empty state + footer', () => {
+  expect(page).toContain('<CatalogHeader')
+  expect(page).toContain('<CatalogFilters')
+  expect(page).toContain('<ProfileFooter')
+  expect(page).toContain('grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4')
+  expect(page).toContain('categories')
+  expect(page.toLowerCase()).toContain('_avg')
+  expect(page.toLowerCase()).toContain('_count')
+  expect(page).toContain('/books/new')
+  expect(page).not.toContain('max-w-5xl')
+  expect(page).not.toContain('text-gray-900')
+})
