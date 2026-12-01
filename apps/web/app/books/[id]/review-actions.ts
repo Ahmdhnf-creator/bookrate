@@ -114,6 +114,25 @@ export async function deleteReview(
   return { status: 'deleted' }
 }
 
+/** Simpan progres baca (jumlah halaman) ke library_entries milik sendiri. */
+export async function updateProgress(
+  bookId: string,
+  page: number,
+): Promise<{ status: 'saved' | 'unauthenticated' | 'invalid' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  const progress = Math.min(100000, Math.max(0, Math.trunc(Number(page) || 0)))
+  if (!Number.isFinite(progress) || progress < 0) return { status: 'invalid' }
+  await withUserContext(claims, async (tx) => {
+    await tx.library_entries.updateMany({
+      where: { user_id: claims.sub, book_id: bookId },
+      data: { progress, updated_at: new Date() },
+    })
+  })
+  revalidatePath(`/books/${bookId}`)
+  return { status: 'saved' }
+}
+
 /** Follow/unfollow user (follows, no self). */
 export async function toggleFollow(
   followingId: string,
