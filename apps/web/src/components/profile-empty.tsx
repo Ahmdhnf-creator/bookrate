@@ -49,7 +49,7 @@ export default function ProfileEmpty({
   cta: string
   color: string
 }) {
-  const s = (STYLES[color] ?? STYLES.blue)!
+  const s = (STYLES[color] ?? STYLES.blue) as NonNullable<(typeof STYLES)[string]>
   return (
     <div className="flex flex-col items-center gap-3 rounded-md border border-home-outline bg-white p-10 text-center">
       <span

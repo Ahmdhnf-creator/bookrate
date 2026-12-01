@@ -42,7 +42,12 @@ export default async function NovelSeries({
 }) {
   const { series: keyParam } = await searchParams
   const key: string = keyParam && keyParam in SERIES ? keyParam : 'bumi'
-  const info: { title: string; author: string; desc: string; query: string } = SERIES[key]!
+  const info: { title: string; author: string; desc: string; query: string } = SERIES[key] ?? {
+    title: 'Bumi Series',
+    author: 'by Tere Liye · 15 Books',
+    desc: 'Follow Raib, Seli, and Ali across parallel clans.',
+    query: 'Tere Liye Bumi Series',
+  }
 
   let books: Awaited<ReturnType<typeof searchBooksServer>> = []
   try {

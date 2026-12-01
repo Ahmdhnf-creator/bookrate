@@ -20,11 +20,7 @@ export default function EvaluationPanel({ bookId }: { bookId: string }) {
         <p className="text-base text-home-secondary-text">
           Beri rating dan bagikan perspektifmu kepada pembaca lain.
         </p>
-        <div
-          className="flex items-center gap-1 pt-2"
-          role="group"
-          aria-label="Rating 1 sampai 5 bintang"
-        >
+        <div className="flex items-center gap-1 pt-2">
           {STARS.map((n) => (
             <button
               key={n}

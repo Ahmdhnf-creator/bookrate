@@ -38,3 +38,14 @@ test('EvaluationPanel: 5 star buttons + rateBook + review textarea + Publish Rev
   expect(evalPanel).toContain('textarea')
   expect(evalPanel).toMatch(/\[1, 2, 3, 4, 5\]/)
 })
+
+const page = readFileSync(new URL('../app/books/[id]/page.tsx', import.meta.url), 'utf8')
+
+test('Page assembly: BookShowcase + EvaluationPanel + ReviewsSection + progress from DB', () => {
+  expect(page).toContain('BookShowcase')
+  expect(page).toContain('EvaluationPanel')
+  expect(page).toContain('ReviewsSection')
+  expect(page).toContain('yourStatus')
+  expect(page).toContain('lib?.progress')
+  expect(page).toContain('avgRating')
+})

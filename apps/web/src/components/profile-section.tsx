@@ -39,7 +39,7 @@ export default function ProfileSection({
   color: string
   children: React.ReactNode
 }) {
-  const s = (STYLES[color] ?? STYLES.blue)!
+  const s = (STYLES[color] ?? STYLES.blue) as NonNullable<(typeof STYLES)[string]>
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
