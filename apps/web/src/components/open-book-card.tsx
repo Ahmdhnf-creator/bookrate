@@ -5,7 +5,7 @@ import { openBook } from '../../app/books/open'
 import type { BookCandidate } from '../lib/book-search'
 import BookCard from './book-card'
 
-/** Kartu buku Google-live yang BISA diklik -> auto-simpan + buka + rating. */
+/** Kartu buku Open Library-live yang BISA diklik -> auto-simpan + buka + rating. */
 export default function OpenBookCard({ candidate }: { candidate: BookCandidate }) {
   const [pending, start] = useTransition()
   const open = () =>

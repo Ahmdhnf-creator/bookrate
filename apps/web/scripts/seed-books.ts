@@ -19,9 +19,8 @@ async function main() {
         `{${xs.map((x) => `"${x.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')}}`
       const r = await prisma
         .$executeRawUnsafe(
-          `insert into public.books (google_books_id, openlibrary_id, isbn10, isbn13, title, authors, description, publisher, published_date, cover_url, categories)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict do nothing`,
-          b.google_books_id ?? null,
+          `insert into public.books (openlibrary_id, isbn10, isbn13, title, authors, description, publisher, published_date, cover_url, categories)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing`,
           b.openlibrary_id ?? null,
           b.isbn10 ?? null,
           b.isbn13 ?? null,
