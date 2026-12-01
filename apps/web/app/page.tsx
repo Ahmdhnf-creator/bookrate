@@ -1,8 +1,9 @@
 import BookCard from '../src/components/book-card'
 import BookCarousel from '../src/components/book-carousel'
-import BumiSeries from '../src/components/bumi-series'
+import BookCategories from '../src/components/book-categories'
 import Footer from '../src/components/footer'
 import HeroSection from '../src/components/hero-section'
+import NovelSeries from '../src/components/novel-series'
 import PersuasiveSection from '../src/components/persuasive-section'
 import { withUserContext } from '../src/lib/db'
 import { withPublicContext } from '../src/lib/public-context'
@@ -52,7 +53,11 @@ const ACCENTS = [
   'border-t-home-yellow',
 ]
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ series?: string }>
+}) {
   const session = await getUserClaims()
 
   const [mostPopular, lastEvaluated] = await Promise.all([
@@ -88,19 +93,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        {/* Hero + Search (khas readora) */}
-        <div className="mb-10">
-          <HeroSection />
-          {!session && (
-            <p className="mt-3 text-center text-sm text-gray-500">
-              <a href="/login" className="text-accent hover:underline">
-                Login
-              </a>{' '}
-              untuk menyimpan koleksi & membaca.
-            </p>
-          )}
-        </div>
+      <main>
+        <HeroSection />
 
         <BookCarousel
           title="Most Popular"
@@ -126,8 +120,9 @@ export default async function HomePage() {
           )}
         </BookCarousel>
 
-        {/* Featured Book Series — menempati posisi recommend, setelah Most Popular & Last Evaluated */}
-        <BumiSeries />
+        <BookCategories />
+
+        <NovelSeries searchParams={searchParams} />
 
         <PersuasiveSection />
       </main>

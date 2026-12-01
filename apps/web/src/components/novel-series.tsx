@@ -1,0 +1,138 @@
+import { searchBooksServer } from '../app/books/new/search'
+import OpenBookCard from './open-book-card'
+
+const SERIES: Record<string, { title: string; author: string; desc: string; query: string }> = {
+  bumi: {
+    title: 'Bumi Series',
+    author: 'by Tere Liye · 15 Books',
+    desc: 'Follow Raib, Seli, and Ali as they journey across parallel clans—from the Moon to the Sun and Stars—uncovering ancient friendships and extraordinary powers.',
+    query: 'Tere Liye Bumi Series',
+  },
+  'harry-potter': {
+    title: 'Harry Potter',
+    author: 'by J.K. Rowling · 7 Books',
+    desc: 'Step through Platform 9¾ into Hogwarts School of Witchcraft and Wizardry, where friendship, courage, and ancient magic shape a timeless coming-of-age saga.',
+    query: 'Harry Potter J.K. Rowling',
+  },
+  'percy-jackson': {
+    title: 'Percy Jackson & the Olympians',
+    author: 'by Rick Riordan · 5 Books',
+    desc: 'Modern-day demigods embark on perilous quests across myth and reality to prevent an ancient war among the Greek gods.',
+    query: 'Percy Jackson Rick Riordan',
+  },
+  'hunger-games': {
+    title: 'The Hunger Games',
+    author: 'by Suzanne Collins · 4 Books',
+    desc: 'In the dystopian nation of Panem, Katniss Everdeen sparks a reluctant rebellion that challenges spectacle, survival, and conscience.',
+    query: 'The Hunger Games Suzanne Collins',
+  },
+}
+
+const TABS = [
+  { key: 'bumi', label: 'Bumi Series — Tere Liye' },
+  { key: 'harry-potter', label: 'Harry Potter — J.K. Rowling' },
+  { key: 'percy-jackson', label: 'Percy Jackson — Rick Riordan' },
+  { key: 'hunger-games', label: 'The Hunger Games — Suzanne Collins' },
+]
+
+export default async function NovelSeries({
+  searchParams,
+}: {
+  searchParams: Promise<{ series?: string }>
+}) {
+  const { series: keyParam } = await searchParams
+  const key = keyParam && SERIES[keyParam] ? keyParam : 'bumi'
+  const info = SERIES[key]
+
+  let books: Awaited<ReturnType<typeof searchBooksServer>> = []
+  try {
+    books = (await searchBooksServer(info.query)).slice(0, 10)
+    if (books.length === 0) books = (await searchBooksServer(info.title)).slice(0, 10)
+  } catch {
+    books = []
+  }
+
+  return (
+    <section className="bg-home-deep-sapphire py-20 text-home-cream">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <span className="text-xs font-medium uppercase tracking-widest text-home-yellow">
+              Curated Collections
+            </span>
+            <h2 className="mt-2 font-home-display text-3xl font-bold md:text-4xl">Novel Series</h2>
+            <p className="mt-2 max-w-prose text-base text-home-cream/85">
+              Step inside multi-volume worlds across fantasy, adventure, and literary sagas.
+            </p>
+          </div>
+          <a
+            href="/books/lists"
+            className="inline-flex items-center gap-2 self-start text-sm font-medium text-home-turquoise hover:underline md:self-auto"
+          >
+            Explore All Series
+            <span className="material-symbols-outlined text-sm" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </div>
+
+        <div
+          className="mb-10 flex flex-wrap items-center gap-3"
+          role="tablist"
+          aria-label="Featured novel series"
+        >
+          {TABS.map((tab) => (
+            <a
+              key={tab.key}
+              href={`?series=${tab.key}`}
+              role="tab"
+              aria-selected={tab.key === key}
+              className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                tab.key === key
+                  ? 'bg-home-yellow text-home-on-accent'
+                  : 'bg-home-sapphire-container text-home-cream hover:bg-home-blue hover:text-home-on-secondary'
+              }`}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <div className="aspect-[16/10] w-full overflow-hidden rounded-md border border-home-turquoise/40">
+              {/* biome-ignore lint/performance/noImgElement: static local asset */}
+              <img
+                src="/bumi%20series.png"
+                alt={info.title}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div>
+              <h3 className="font-home-display text-xl font-semibold">{info.title}</h3>
+              <p className="mt-1 text-sm font-medium text-home-yellow">{info.author}</p>
+              <p className="mt-3 max-w-prose text-base text-home-cream/85">{info.desc}</p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="no-scrollbar flex gap-5 overflow-x-auto pb-2">
+              {books.length === 0 ? (
+                <p className="text-home-cream/80">Belum ada buku untuk seri ini.</p>
+              ) : (
+                books.map((b, i) => (
+                  <div
+                    key={b.google_books_id ?? b.openlibrary_id ?? i}
+                    className="w-40 shrink-0 sm:w-44"
+                  >
+                    <OpenBookCard candidate={b} />
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
