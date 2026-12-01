@@ -23,7 +23,7 @@ export default function CatalogFilters({ current }: { current?: string }) {
                   ? 'bg-home-orange text-home-on-orange-soft hover:opacity-90'
                   : i === 2
                     ? 'bg-home-pink text-home-on-pink-soft hover:opacity-90'
-                    : 'bg-home-surface-container-low text-home-dark-text hover:bg-home-surface-container'
+                    : 'bg-home-blue-soft text-home-on-blue-soft hover:bg-home-blue-soft/80'
             }`}
           >
             {f.label}

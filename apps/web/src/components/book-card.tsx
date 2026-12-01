@@ -10,6 +10,7 @@ export type BookCardData = {
   href?: string
   rating?: number | null
   reviewCount?: number
+  categories?: string[]
   accent?: string
 }
 
@@ -48,9 +49,14 @@ export default function BookCard({ book }: { book: BookCardData }) {
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="self-start rounded-full bg-home-blue-soft px-2.5 py-0.5 text-[11px] font-medium text-home-on-secondary">
-          {book.reviewCount ?? 0} ulasan
-        </span>
+        <div className="flex flex-wrap gap-1.5">
+          <span className="self-start rounded-full bg-home-blue-soft px-2.5 py-0.5 text-[11px] font-medium text-home-on-secondary">
+            {book.categories?.[0] ?? 'Buku'}
+          </span>
+          <span className="self-start rounded-full bg-home-surface-container px-2.5 py-0.5 text-[11px] font-medium text-home-secondary-text">
+            {book.reviewCount ?? 0} ulasan
+          </span>
+        </div>
         <h3 className="line-clamp-2 text-base font-semibold text-home-dark-text group-hover:text-home-blue">
           {book.title}
         </h3>

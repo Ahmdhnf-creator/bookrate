@@ -103,9 +103,10 @@ export default async function BooksPage({
         {cards.length + liveCards.length > 0 ? (
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {cards.map((c, i) => (
-              <div key={c.id ?? `${c.title}-${i}`} className={ACCENTS[i % ACCENTS.length]}>
-                <BookCard book={c} />
-              </div>
+              <BookCard
+                key={c.id ?? `${c.title}-${i}`}
+                book={{ ...c, accent: ACCENTS[i % ACCENTS.length] }}
+              />
             ))}
             {liveCards.map((c, i) => (
               <OpenBookCard
