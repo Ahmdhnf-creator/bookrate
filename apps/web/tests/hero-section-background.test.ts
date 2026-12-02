@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('../src/components/hero-section.tsx', import.meta.url), 'utf8')
+const globals = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
 const h1 = src.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? ''
 const raw = new URL(
   '../../../docs/design/mentahan/Perpustakaan Hangat di Balik Jendela Arkuas.png',
@@ -43,4 +44,10 @@ test('Hero unchanged: overlay, subtitle, search, chips, login', () => {
   expect(src).toContain('CHIPS')
   expect(src).toContain('Sign in to save bookshelves')
   expect(src).toContain('href="/login"')
+})
+
+test('hero h1 global base does not override Tailwind h1 utilities', () => {
+  expect(globals).toContain('@layer base')
+  expect(globals).toMatch(/@layer base\s*\{[\s\S]*h1\s*\{[\s\S]*font-size: 2.25rem/)
+  expect(globals).not.toContain('\nh1 {')
 })
