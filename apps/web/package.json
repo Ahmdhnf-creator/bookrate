@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "bun test --env-file=.env.local",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prebuild": "bunx prisma generate --schema ../../packages/db/schema.prisma"
   },
   "dependencies": {
     "@bookrate/db": "workspace:*",
