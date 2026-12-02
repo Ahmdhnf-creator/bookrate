@@ -12,6 +12,7 @@ export type BookCardData = {
   reviewCount?: number
   categories?: string[]
   accent?: string
+  coverFit?: 'cover' | 'contain'
 }
 
 export default function BookCard({ book }: { book: BookCardData }) {
@@ -25,7 +26,7 @@ export default function BookCard({ book }: { book: BookCardData }) {
             src={book.cover_url}
             alt={book.title}
             fill
-            className="object-cover"
+            className={book.coverFit === 'contain' ? 'object-contain' : 'object-cover'}
             sizes="(max-width:640px)50vw,33vw"
           />
         ) : (

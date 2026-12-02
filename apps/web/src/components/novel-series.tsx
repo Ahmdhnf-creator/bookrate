@@ -105,14 +105,6 @@ export default async function NovelSeries({
 
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-5">
-            <div className="aspect-[16/10] w-full overflow-hidden rounded-md border border-home-turquoise/40">
-              {/* biome-ignore lint/performance/noImgElement: static local asset */}
-              <img
-                src="/bumi%20series.png"
-                alt={info.title}
-                className="h-full w-full object-cover"
-              />
-            </div>
             <div>
               <h3 className="font-home-display text-xl font-semibold">{info.title}</h3>
               <p className="mt-1 text-sm font-medium text-home-yellow">{info.author}</p>
@@ -127,7 +119,7 @@ export default async function NovelSeries({
               ) : (
                 books.map((b, i) => (
                   <div key={b.openlibrary_id ?? i} className="w-40 shrink-0 sm:w-44">
-                    <OpenBookCard candidate={b} />
+                    <OpenBookCard candidate={b} coverFit="contain" />
                   </div>
                 ))
               )}

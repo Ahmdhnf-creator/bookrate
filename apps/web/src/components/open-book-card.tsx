@@ -6,7 +6,13 @@ import type { BookCandidate } from '../lib/book-search'
 import BookCard from './book-card'
 
 /** Kartu buku Open Library-live yang BISA diklik -> auto-simpan + buka + rating. */
-export default function OpenBookCard({ candidate }: { candidate: BookCandidate }) {
+export default function OpenBookCard({
+  candidate,
+  coverFit = 'cover',
+}: {
+  candidate: BookCandidate
+  coverFit?: 'cover' | 'contain'
+}) {
   const [pending, start] = useTransition()
   const open = () =>
     start(async () => {
@@ -33,6 +39,7 @@ export default function OpenBookCard({ candidate }: { candidate: BookCandidate }
           authors: candidate.authors,
           cover_url: candidate.cover_url,
           published_date: candidate.published_date,
+          coverFit,
         }}
       />
     </div>
