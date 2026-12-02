@@ -61,7 +61,10 @@ export default function BookCarousel({
           )}
         </div>
       </div>
-      <div ref={ref} className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2">
+      <div
+        ref={ref}
+        className="no-scrollbar grid snap-x snap-mandatory gap-6 overflow-x-auto pb-2 grid-flow-col grid-rows-2 auto-cols-[14rem] sm:auto-cols-[15rem]"
+      >
         {children}
       </div>
     </section>
