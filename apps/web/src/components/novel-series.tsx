@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { searchBooksServer } from '../../app/books/new/search'
 import type { BookCandidate } from '../../src/lib/book-search'
 import OpenBookCard from './open-book-card'
@@ -169,9 +170,10 @@ export default async function NovelSeries({
           aria-label="Featured novel series"
         >
           {TABS.map((tab) => (
-            <a
+            <Link
               key={tab.key}
               href={`?series=${tab.key}`}
+              scroll={false}
               role="tab"
               aria-selected={tab.key === key}
               className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
@@ -181,7 +183,7 @@ export default async function NovelSeries({
               }`}
             >
               {tab.label}
-            </a>
+            </Link>
           ))}
         </div>
 

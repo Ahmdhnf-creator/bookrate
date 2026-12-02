@@ -30,6 +30,16 @@ test('Novel Series: per-tab ?series= keys retained + honest empty', () => {
   expect(novel).toContain('books = []')
 })
 
+test('Novel Series tabs: Next Link no full reload + no scroll reset', () => {
+  expect(novel).toContain("from 'next/link'")
+  expect(novel).toContain('<Link')
+  expect(novel).toContain('scroll={false}')
+  expect(novel).toContain('role="tab"')
+  expect(novel).toContain('aria-selected={tab.key === key}')
+  expect(novel).toContain('`?series=${tab.key}`')
+  expect(novel).not.toMatch(/<a\s+key=\{tab.key\}\s+href=\{`\?series=/)
+})
+
 test('OpenBookCard: coverFit default cover + passed to BookCard; openBook unchanged', () => {
   expect(openCard).toContain("coverFit = 'cover'")
   expect(openCard).toContain('coverFit')
