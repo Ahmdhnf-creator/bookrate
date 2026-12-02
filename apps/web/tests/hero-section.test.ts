@@ -8,9 +8,12 @@ test('HeroSection: exports default HeroSection', () => {
   expect(src).toMatch(/export default (async )?function HeroSection/)
 })
 
-test('HeroSection: background baner hero.png', () => {
+test('HeroSection: background warm library', () => {
   // space in filename encoded OR raw in CSS url
-  expect(src.includes('baner hero.png') || src.includes('baner%20hero.png')).toBe(true)
+  expect(
+    src.includes('Perpustakaan Hangat di Balik Jendela Arkuas.png') ||
+      src.includes('Perpustakaan%20Hangat%20di%20Balik%20Jendela%20Arkuas.png'),
+  ).toBe(true)
   expect(src.includes('background-image') || src.includes('backgroundImage')).toBe(true)
   expect(src).toContain('cover') // background-size
 })

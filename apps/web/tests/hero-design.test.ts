@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs'
 const hero = readFileSync(new URL('../src/components/hero-section.tsx', import.meta.url), 'utf8')
 const search = readFileSync(new URL('../src/components/search-bar.tsx', import.meta.url), 'utf8')
 
-test('Hero design: deep-navy + baner hero.png + gradient overlay + multi-hue', () => {
+test('Hero design: deep-navy + warm library background + gradient overlay + multi-hue', () => {
   expect(hero).toContain('bg-home-deep-navy')
-  expect(hero).toContain('baner%20hero.png')
+  expect(hero).toContain('Perpustakaan%20Hangat%20di%20Balik%20Jendela%20Arkuas.png')
+  expect(hero).not.toContain('baner%20hero.png')
   expect(hero).toContain('from-home-deep-navy')
   expect(hero).toContain('via-home-deep-sapphire')
   expect(hero).toContain('text-home-cream')
