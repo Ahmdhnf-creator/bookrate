@@ -30,7 +30,7 @@ export default function HeroSection() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="flex max-w-3xl flex-col gap-6">
-          <h1 className="font-home-display text-4xl font-bold leading-tight text-white md:text-6xl md:leading-tight md:tracking-[-0.5px]">
+          <h1 className="font-home-display text-5xl font-bold leading-tight text-white md:text-7xl md:leading-tight md:tracking-[-0.5px]">
             Thousands of books are waiting to be discovered.
           </h1>
           <p className="max-w-prose text-lg text-home-cream/90">

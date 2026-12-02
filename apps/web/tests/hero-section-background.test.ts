@@ -24,8 +24,10 @@ test('Hero background: exact warm library asset, not old baner hero', () => {
 test('Hero h1: white + larger, only h1 changed', () => {
   expect(h1).toContain('text-white')
   expect(h1).not.toContain('text-home-cream')
-  expect(h1).toContain('text-4xl')
-  expect(h1).toContain('md:text-6xl')
+  expect(h1).toContain('text-5xl')
+  expect(h1).not.toContain('text-4xl')
+  expect(h1).toContain('md:text-7xl')
+  expect(h1).not.toContain('md:text-6xl')
   expect(h1).toContain('md:leading-tight')
   expect(h1).not.toContain('md:leading-[64px]')
   expect(h1).not.toContain('md:text-5xl')
