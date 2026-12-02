@@ -54,9 +54,11 @@ export default function BookCard({ book }: { book: BookCardData }) {
           <span className="self-start rounded-full bg-home-blue-soft px-2.5 py-0.5 text-[11px] font-medium text-home-on-secondary">
             {book.categories?.[0] ?? 'Buku'}
           </span>
-          <span className="self-start rounded-full bg-home-surface-container px-2.5 py-0.5 text-[11px] font-medium text-home-secondary-text">
-            {book.reviewCount ?? 0} ulasan
-          </span>
+          {book.reviewCount != null && (
+            <span className="self-start rounded-full bg-home-surface-container px-2.5 py-0.5 text-[11px] font-medium text-home-secondary-text">
+              {book.reviewCount} ulasan
+            </span>
+          )}
         </div>
         <h3 className="line-clamp-2 text-base font-semibold text-home-dark-text group-hover:text-home-blue">
           {book.title}

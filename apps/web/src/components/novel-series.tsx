@@ -1,4 +1,5 @@
 import { searchBooksServer } from '../../app/books/new/search'
+import type { BookCandidate } from '../../src/lib/book-search'
 import OpenBookCard from './open-book-card'
 
 const SERIES: Record<string, { title: string; author: string; desc: string; query: string }> = {
@@ -28,6 +29,83 @@ const SERIES: Record<string, { title: string; author: string; desc: string; quer
   },
 }
 
+const BUMI_COVERBOOKS: BookCandidate[] = [
+  {
+    source: 'openlibrary',
+    title: 'Bumi',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Poster%20Mistik%20BUMI%20Hijau%20Emas.png',
+    categories: [],
+  },
+  {
+    source: 'openlibrary',
+    title: 'Bulan',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Sampul%20Bulan%20di%20Hutan%20Ajaib.png',
+    categories: [],
+  },
+  {
+    source: 'openlibrary',
+    title: 'Matahari',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Poster%20Mitos%20Matahari%20dan%20Naga.png',
+    categories: [],
+  },
+  {
+    source: 'openlibrary',
+    title: 'Bintang',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Poster%20Fantasi%20Bintang%20Tere%20Liye.png',
+    categories: [],
+  },
+  {
+    source: 'openlibrary',
+    title: 'Ceros dan Bajozar',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Sampul%20Ceros%20dan%20Bajozar%20Bernuansa%20Musim%20Dingin.png',
+    categories: [],
+  },
+  {
+    source: 'openlibrary',
+    title: 'Selena',
+    authors: ['Tere Liye'],
+    cover_url: '/coverbook/Poster%20Fantasi%20Teal%20Selena.png',
+    categories: [],
+  },
+]
+
+function normTitle(s: string): string {
+  return s.toLowerCase().replace(/\s+/g, ' ').trim()
+}
+
+async function bumiCoverbooks(): Promise<BookCandidate[]> {
+  return Promise.all(
+    BUMI_COVERBOOKS.map(async (book) => {
+      const matches = await searchBooksServer(`${book.title} Tere Liye`).catch(() => [])
+      const key = normTitle(book.title)
+      const found = matches.find((m) => normTitle(m.title).includes(key))
+      return {
+        ...book,
+        ...(found
+          ? {
+              openlibrary_id: found.openlibrary_id ?? book.openlibrary_id,
+              isbn10: found.isbn10 ?? book.isbn10,
+              isbn13: found.isbn13 ?? book.isbn13,
+              description: found.description ?? book.description,
+              publisher: found.publisher ?? book.publisher,
+              published_date: found.published_date ?? book.published_date,
+              categories: found.categories.length > 0 ? found.categories : book.categories,
+            }
+          : {}),
+        source: 'openlibrary' as const,
+        title: book.title,
+        authors: ['Tere Liye'],
+        cover_url: book.cover_url,
+      }
+    }),
+  )
+}
+
 const TABS = [
   { key: 'bumi', label: 'Bumi Series — Tere Liye' },
   { key: 'harry-potter', label: 'Harry Potter — J.K. Rowling' },
@@ -50,11 +128,15 @@ export default async function NovelSeries({
   }
 
   let books: Awaited<ReturnType<typeof searchBooksServer>> = []
-  try {
-    books = (await searchBooksServer(info.query)).slice(0, 10)
-    if (books.length === 0) books = (await searchBooksServer(info.title)).slice(0, 10)
-  } catch {
-    books = []
+  if (key === 'bumi') {
+    books = await bumiCoverbooks()
+  } else {
+    try {
+      books = (await searchBooksServer(info.query)).slice(0, 10)
+      if (books.length === 0) books = (await searchBooksServer(info.title)).slice(0, 10)
+    } catch {
+      books = []
+    }
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { withUserContext } from '@bookrate/db'
 import { redirect } from 'next/navigation'
+import { hasAnyIdentifier } from '../../src/lib/book-id'
 import type { BookCandidate } from '../../src/lib/book-search'
 import { getUserClaims } from '../../src/lib/supabase'
 import { createBookFromCandidate } from './new/actions'
@@ -10,6 +11,9 @@ import { createBookFromCandidate } from './new/actions'
 export async function openBook(candidate: BookCandidate): Promise<never> {
   const claims = await getUserClaims()
   if (!claims) redirect('/login')
+
+  const query = encodeURIComponent(candidate.title)
+  if (!hasAnyIdentifier(candidate)) redirect(`/books?q=${query}`)
 
   await createBookFromCandidate(candidate, claims)
 
@@ -22,6 +26,6 @@ export async function openBook(candidate: BookCandidate): Promise<never> {
     return tx.books.findFirst({ where: { OR: ors } })
   })
 
-  if (!book) redirect('/books')
+  if (!book) redirect(`/books?q=${query}`)
   redirect(`/books/${book.id}`)
 }
