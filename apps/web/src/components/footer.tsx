@@ -27,11 +27,12 @@ export default function Footer() {
           {/* Brand */}
           <div className="flex flex-col gap-3 md:col-span-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded bg-gradient-to-br from-home-pink via-home-orange to-home-yellow text-home-deep-navy">
-                <span className="material-symbols-outlined text-base" aria-hidden="true">
-                  menu_book
-                </span>
-              </span>
+              <img
+                src="/logo-white.png"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-auto max-w-[9rem] object-contain"
+              />
               <span className="font-home-display text-lg font-semibold">Readora</span>
             </div>
             <p className="max-w-xs text-base text-home-cream/80">

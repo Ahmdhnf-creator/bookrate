@@ -7,7 +7,7 @@ test('Header design: sticky h-16 max-w-7xl + image logo + Readora font-headline'
   expect(src).toContain('sticky top-0')
   expect(src).toContain('h-16')
   expect(src).toContain('max-w-7xl')
-  expect(src).toContain('src="/logo.png"')
+  expect(src).toContain('src="/logo-black.png"')
   expect(src).not.toContain('menu_book')
   expect(src).toContain('font-home-display')
   expect(src).toContain('Readora')

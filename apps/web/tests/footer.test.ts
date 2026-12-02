@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('../src/components/footer.tsx', import.meta.url), 'utf8')
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8')
@@ -60,6 +60,6 @@ test('Footer: route map MostPopular/RecentlyEvaluated → /books?sort=...; Commu
 
 test('Footer: render di app/page.tsx penutup homepage; no new asset/broken img', () => {
   expect(page).toContain('<Footer')
-  // tidak ada <img> ke aset yang tak ada di repo
-  expect(src).not.toMatch(/<img\s+src=["'`]\//)
+  expect(src).toContain('/logo-white.png')
+  expect(existsSync(new URL('../public/logo-white.png', import.meta.url))).toBe(true)
 })

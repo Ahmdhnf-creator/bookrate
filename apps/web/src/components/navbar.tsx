@@ -84,7 +84,7 @@ export default async function Navbar() {
         {/* Brand */}
         <a href="/" className="flex items-center gap-2.5 rounded">
           <img
-            src="/logo.png"
+            src="/logo-black.png"
             alt=""
             aria-hidden="true"
             className="h-9 w-auto max-w-[10rem] object-contain"
@@ -193,7 +193,7 @@ export default async function Navbar() {
             >
               {/* biome-ignore lint/performance/noImgElement: arbitrary avatar host */}
               <img
-                src={avatarUrl ?? '/logo.png'}
+                src={avatarUrl ?? '/logo-black.png'}
                 alt="readora"
                 className="h-7 w-7 rounded-full object-cover ring-2 ring-home-orange"
               />

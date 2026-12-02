@@ -2,25 +2,58 @@ import { expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 
 const nav = readFileSync(new URL('../src/components/navbar.tsx', import.meta.url), 'utf8')
-const raw = new URL('../../../docs/design/mentahan/logo.png', import.meta.url)
-const pub = new URL('../public/logo.png', import.meta.url)
+const footer = readFileSync(new URL('../src/components/footer.tsx', import.meta.url), 'utf8')
+const profileFooter = readFileSync(
+  new URL('../src/components/profile-footer.tsx', import.meta.url),
+  'utf8',
+)
+const rawBlack = new URL('../../../docs/design/mentahan/logo hitam.png', import.meta.url)
+const rawWhite = new URL('../../../docs/design/mentahan/logo putih.png', import.meta.url)
+const pubBlack = new URL('../public/logo-black.png', import.meta.url)
+const pubWhite = new URL('../public/logo-white.png', import.meta.url)
+const pubAlias = new URL('../public/logo.png', import.meta.url)
 
-test('new logo raw + public exact + `/logo.png` brand', () => {
-  expect(existsSync(raw)).toBe(true)
-  expect(existsSync(pub)).toBe(true)
-  expect(Buffer.compare(readFileSync(raw), readFileSync(pub))).toBe(0)
-  expect(nav).toContain('src="/logo.png"')
+test('revised raw tracked + public byte-identical', () => {
+  expect(existsSync(rawBlack)).toBe(true)
+  expect(existsSync(rawWhite)).toBe(true)
+  expect(existsSync(pubBlack)).toBe(true)
+  expect(existsSync(pubWhite)).toBe(true)
+  expect(Buffer.compare(readFileSync(rawBlack), readFileSync(pubBlack))).toBe(0)
+  expect(Buffer.compare(readFileSync(rawWhite), readFileSync(pubWhite))).toBe(0)
+  expect(Buffer.compare(readFileSync(pubBlack), readFileSync(pubAlias))).toBe(0)
+  expect(existsSync(new URL('../../../docs/design/mentahan/logo.png', import.meta.url))).toBe(false)
+})
+
+test('light backgrounds black; dark backgrounds white', () => {
+  expect(nav).toContain('bg-home-cream')
+  expect(nav).toContain('src="/logo-black.png"')
+  expect(nav).toContain("src={avatarUrl ?? '/logo-black.png'}")
+  expect(nav).toContain('bg-white')
+  expect(footer).toContain('bg-home-deep-navy')
+  expect(footer).toContain('src="/logo-white.png"')
+  expect(footer).toContain('text-home-cream')
+  expect(footer).not.toContain('src="/logo-black.png"')
+})
+
+test('all old logo removed; `/logo.png` alias not used in new code', () => {
+  for (const s of [nav, footer]) {
+    expect(s).not.toContain('menu_book')
+    expect(s).not.toContain('/logo.png')
+    expect(s).not.toContain('/logo.png')
+    expect(s).not.toContain('logo.png') // `logo-black.png`/`logo-white.png` don't contain bare logo.png
+    expect(s).not.toContain('bg-gradient-to-br')
+  }
+  expect(profileFooter).not.toContain('logo')
+})
+
+test('a11y + `Readora` + layout retained', () => {
   expect(nav).toContain('alt=""')
+  expect(footer).toContain('alt=""')
   expect(nav).toContain('aria-hidden="true"')
+  expect(footer).toContain('aria-hidden="true"')
   expect(nav).toContain('h-9 w-auto max-w-[10rem] object-contain')
-})
-
-test('`menu_book` brand replaced; Readora + `/` retained', () => {
-  expect(nav).not.toContain('menu_book')
+  expect(footer).toContain('object-contain')
   expect(nav).toContain('Readora')
+  expect(footer).toContain('Readora')
   expect(nav).toContain('href="/"')
-})
-
-test('default avatar `/logo.png` retained', () => {
-  expect(nav).toContain("src={avatarUrl ?? '/logo.png'}")
 })

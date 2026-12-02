@@ -10,7 +10,7 @@ test('Navbar: exports default Navbar component', () => {
 
 test('Navbar: brand readora + logo.png', () => {
   expect(src).toContain('readora')
-  expect(src).toContain('logo.png')
+  expect(src).toContain('logo-black.png')
 })
 
 test('Navbar: left links Most Popular / Last Evaluated / Recommended', () => {
@@ -55,7 +55,7 @@ test('Navbar: layout.tsx imports and renders Navbar', () => {
 })
 
 test('Navbar: logo.png used', () => {
-  expect(src).toContain('/logo.png')
+  expect(src).toContain('/logo-black.png')
 })
 
 test('Navbar: responsive (mobile stack/hamburger)', () => {
