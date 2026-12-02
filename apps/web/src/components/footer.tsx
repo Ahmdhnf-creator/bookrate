@@ -31,7 +31,7 @@ export default function Footer() {
                 src="/logo-white.png"
                 alt=""
                 aria-hidden="true"
-                className="h-8 w-auto max-w-[9rem] object-contain"
+                className="h-6 w-auto max-w-[6rem] object-contain"
               />
               <span className="font-home-display text-lg font-semibold">Readora</span>
             </div>

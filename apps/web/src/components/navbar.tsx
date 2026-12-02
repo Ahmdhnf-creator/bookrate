@@ -87,7 +87,7 @@ export default async function Navbar() {
             src="/logo-black.png"
             alt=""
             aria-hidden="true"
-            className="h-9 w-auto max-w-[10rem] object-contain"
+            className="h-7 w-auto max-w-[7rem] object-contain"
           />
           <span className="font-home-display text-xl font-semibold tracking-tight">Readora</span>
         </a>
@@ -195,7 +195,7 @@ export default async function Navbar() {
               <img
                 src={avatarUrl ?? '/logo-black.png'}
                 alt="readora"
-                className="h-7 w-7 rounded-full object-cover ring-2 ring-home-orange"
+                className="h-6 w-6 rounded-full object-cover ring-2 ring-home-orange"
               />
               <span className="text-sm font-medium">{username || 'Profil'}</span>
             </a>
