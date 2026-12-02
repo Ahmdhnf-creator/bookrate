@@ -26,14 +26,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 border-b border-home-cream/15 pb-12 md:grid-cols-12">
           {/* Brand */}
           <div className="flex flex-col gap-3 md:col-span-4">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <img
                 src="/logo-white.png"
                 alt=""
                 aria-hidden="true"
-                className="h-6 w-auto max-w-[6rem] object-contain"
+                className="h-5 w-auto max-w-[5rem] object-contain"
               />
-              <span className="font-home-display text-lg font-semibold">Readora</span>
+              <span className="font-home-display text-base font-semibold">Readora</span>
             </div>
             <p className="max-w-xs text-base text-home-cream/80">
               Track, rate, and share your books.
