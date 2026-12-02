@@ -83,11 +83,12 @@ export default async function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <a href="/" className="flex items-center gap-2.5 rounded">
-          <span className="flex h-9 w-9 items-center justify-center rounded bg-gradient-to-br from-home-purple via-home-pink to-home-orange text-home-on-primary shadow-sm">
-            <span className="material-symbols-outlined text-lg" aria-hidden="true">
-              menu_book
-            </span>
-          </span>
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            className="h-9 w-auto max-w-[10rem] object-contain"
+          />
           <span className="font-home-display text-xl font-semibold tracking-tight">Readora</span>
         </a>
 

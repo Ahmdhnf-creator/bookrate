@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('../src/components/navbar.tsx', import.meta.url), 'utf8')
 
-test('Header design: sticky h-16 max-w-7xl + gradient logo + Readora font-headline', () => {
+test('Header design: sticky h-16 max-w-7xl + image logo + Readora font-headline', () => {
   expect(src).toContain('sticky top-0')
   expect(src).toContain('h-16')
   expect(src).toContain('max-w-7xl')
-  expect(src).toContain('bg-gradient-to-br')
-  expect(src).toContain('menu_book')
+  expect(src).toContain('src="/logo.png"')
+  expect(src).not.toContain('menu_book')
   expect(src).toContain('font-home-display')
   expect(src).toContain('Readora')
 })
