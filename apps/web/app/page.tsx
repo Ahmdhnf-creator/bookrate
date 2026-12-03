@@ -1,47 +1,69 @@
-import ActivityFeed from '../src/components/activity-feed'
 import BookCard from '../src/components/book-card'
-import BumiSeries from '../src/components/bumi-series'
+import BookCarousel from '../src/components/book-carousel'
+import BookCategories from '../src/components/book-categories'
 import Footer from '../src/components/footer'
 import HeroSection from '../src/components/hero-section'
-import OpenBookCard from '../src/components/open-book-card'
+import NovelSeries from '../src/components/novel-series'
 import PersuasiveSection from '../src/components/persuasive-section'
 import { withUserContext } from '../src/lib/db'
+import { withPublicContext } from '../src/lib/public-context'
 import { quoteOfTheDay } from '../src/lib/quote'
 import { getUserClaims } from '../src/lib/supabase'
-import { searchBooksServer } from './books/new/search'
 
-export default async function HomePage() {
+type RankedBook = {
+  id: string
+  title: string
+  authors: string[]
+  cover_url: string | null
+  rating: number | null
+  review_count: bigint
+}
+
+/**
+ * Ranking dari data penilaian nyata di database.
+ * Masih lewat public viewer context → RLS SELECT policy aktif.
+ */
+function rankedBooks(kind: 'popular' | 'evaluated'): Promise<RankedBook[]> {
+  const sql =
+    kind === 'popular'
+      ? `select b.id, b.title, b.authors, b.cover_url, count(r.id)::bigint as score, round(avg(r.rating)::numeric, 1)::float8 as rating, count(r.id)::bigint as review_count
+         from public.books b
+         left join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         group by b.id
+         order by score desc, b.title asc, b.id asc
+         limit 12`
+      : `select b.id, b.title, b.authors, b.cover_url,
+                coalesce(max(r.updated_at), b.created_at) as last_at, round(avg(r.rating)::numeric, 1)::float8 as rating, count(r.id)::bigint as review_count
+         from public.books b
+         left join public.reviews r on r.book_id = b.id and r.deleted_at is null
+         group by b.id
+         order by last_at desc, b.title asc, b.id asc
+         limit 12`
+  return withPublicContext((tx) => tx.$queryRawUnsafe<RankedBook[]>(sql)).catch(() => [])
+}
+
+const ACCENTS = [
+  'border-t-home-blue',
+  'border-t-home-coral',
+  'border-t-home-purple',
+  'border-t-home-orange',
+  'border-t-home-pink',
+  'border-t-home-turquoise',
+  'border-t-home-mint',
+  'border-t-home-yellow',
+]
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ series?: string }>
+}) {
   const session = await getUserClaims()
 
-  // Pilihan editor / terkini dari Google Books (tidak perlu login untuk katalog)
-  let picks: Awaited<ReturnType<typeof searchBooksServer>> = []
-  try {
-    picks = await searchBooksServer('subject:fiction')
-  } catch {
-    picks = []
-  }
-  // Recommend tren & ramai: proxy popularitas (bukan data Google 'trending' resmi).
-  let recommend: Awaited<ReturnType<typeof searchBooksServer>> = []
-  try {
-    recommend = await searchBooksServer('bestseller')
-  } catch {
-    recommend = []
-  }
-
-  // Koleksi kamu = library_entries kamu (bukan katalog bersama public.books!).
-  const collection = session
-    ? await withUserContext(session, async (tx) => {
-        const lib = await tx.library_entries.findMany({
-          where: { user_id: session.sub },
-          orderBy: { updated_at: 'desc' },
-          take: 10,
-        })
-        const books = await Promise.all(
-          lib.map((l) => tx.books.findUnique({ where: { id: l.book_id } }).catch(() => null)),
-        )
-        return books.filter((b): b is NonNullable<typeof b> => b != null)
-      }).catch(() => [])
-    : []
+  const [mostPopular, lastEvaluated] = await Promise.all([
+    rankedBooks('popular'),
+    rankedBooks('evaluated'),
+  ])
 
   const quoteOfDay = session
     ? await withUserContext(session, (tx) =>
@@ -51,91 +73,58 @@ export default async function HomePage() {
         .catch(() => null)
     : null
 
+  const cards = (books: RankedBook[]) =>
+    books.map((b, i) => (
+      <div key={b.id} className="w-56 shrink-0 snap-center sm:w-60">
+        <BookCard
+          book={{
+            id: b.id,
+            title: b.title,
+            authors: b.authors,
+            cover_url: b.cover_url,
+            href: `/books/${b.id}`,
+            rating: b.rating,
+            reviewCount: Number(b.review_count ?? 0),
+            accent: ACCENTS[i % ACCENTS.length],
+          }}
+        />
+      </div>
+    ))
+
   return (
     <>
-      <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        {/* Hero + Search (khas readora) */}
-        <div className="mb-10">
-          <HeroSection />
-          {!session && (
-            <p className="mt-3 text-center text-sm text-gray-500">
-              <a href="/login" className="text-accent hover:underline">
-                Login
-              </a>{' '}
-              untuk menyimpan koleksi & membaca.
-            </p>
+      <main>
+        <HeroSection />
+
+        <BookCarousel
+          title="Most Popular"
+          subtitle="Beloved titles most frequently shelved and rated by our community."
+          href="/books?sort=popular"
+        >
+          {mostPopular.length === 0 ? (
+            <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku populer.</p>
+          ) : (
+            cards(mostPopular)
           )}
-        </div>
+        </BookCarousel>
 
-        <BumiSeries />
+        <BookCarousel
+          title="Last Evaluated"
+          subtitle="Freshly rated and reviewed by readers across Readora today."
+          href="/books?sort=evaluated"
+        >
+          {lastEvaluated.length === 0 ? (
+            <p className="px-6 py-4 text-sm text-gray-500">Belum ada buku yang dievaluasi.</p>
+          ) : (
+            cards(lastEvaluated)
+          )}
+        </BookCarousel>
 
-        {/* Editor's Picks / Terkini dari Google Books */}
-        <section className="mb-10">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Booming</h2>
-            <a href="/books?q=subject:fiction" className="text-sm text-accent hover:underline">
-              See All
-            </a>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {picks.slice(0, 10).map((b, i) => (
-              <OpenBookCard key={b.google_books_id ?? b.openlibrary_id ?? i} candidate={b} />
-            ))}
-          </div>
-        </section>
+        <BookCategories />
 
-        {/* Recommend tren & ramai */}
-        <section className="mb-10">
-          <h2 className="mb-4 text-xl font-bold text-gray-900">Recommend</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {recommend.slice(0, 5).map((b, i) => (
-              <OpenBookCard
-                key={`rec-${b.google_books_id ?? b.openlibrary_id ?? i}`}
-                candidate={b}
-              />
-            ))}
-          </div>
-        </section>
-
-        <ActivityFeed />
+        <NovelSeries searchParams={searchParams} />
 
         <PersuasiveSection />
-
-        {/* Koleksi kamu */}
-        {session && (
-          <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Koleksi Kamu</h2>
-              <a href="/books" className="text-sm text-accent hover:underline">
-                Semua buku
-              </a>
-            </div>
-            {collection.length === 0 ? (
-              <p className="text-gray-500">
-                Belum ada buku.{' '}
-                <a href="/books/new" className="text-accent hover:underline">
-                  Tambah dari Google Books
-                </a>
-                .
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                {collection.map((b) => (
-                  <BookCard
-                    key={b.id}
-                    book={{
-                      id: b.id,
-                      title: b.title,
-                      authors: b.authors,
-                      cover_url: b.cover_url,
-                      href: `/books/${b.id}`,
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
       </main>
 
       <Footer />

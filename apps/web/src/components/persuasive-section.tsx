@@ -1,73 +1,79 @@
-// F. Persuasive Section — mengisi area kosong setelah Featured Book Series.
-// Modern editorial elegan, kalem. Social reading, BUKAN template SaaS.
-// Tidak ada backend/DB; tidak ada aset baru; visual pendukung = komposisi CSS.
-// Copy dari spec (verbatim). CTA ke route nyata /books.
 export default function PersuasiveSection() {
+  const points = [
+    {
+      icon: 'star',
+      dot: 'bg-home-pink text-home-on-pink-soft',
+      title: 'Discover books through reader ratings',
+      desc: 'Thoughtful evaluations and nuanced reviews from real readers.',
+    },
+    {
+      icon: 'bookmarks',
+      dot: 'bg-home-turquoise text-home-on-turquoise-soft',
+      title: 'Find books that match your interests',
+      desc: 'Explore curated lists and literary genres.',
+    },
+    {
+      icon: 'diversity_3',
+      dot: 'bg-home-green text-home-on-green-soft',
+      title: 'Connect with people who share your reading passion',
+      desc: 'Follow friends, exchange comments, and celebrate reading milestones.',
+    },
+  ]
+
   return (
-    <section
-      aria-labelledby="persuasive-heading"
-      className="mt-16 rounded-2xl bg-white px-6 py-12 shadow-sm sm:px-10 sm:py-14"
-    >
-      <div className="mx-auto grid max-w-4xl items-center gap-10 sm:grid-cols-2">
-        {/* Teks */}
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-accent">
-            Komunitas pembaca
-          </p>
-          <h2
-            id="persuasive-heading"
-            className="mt-3 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl"
-          >
-            Baca lebih banyak. Temukan perspektif baru.
+    <section className="border-t border-home-outline bg-home-yellow-soft">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="flex flex-col gap-6 lg:col-span-6">
+          <h2 className="font-home-display text-3xl font-bold leading-tight text-home-dark-text md:text-4xl">
+            Read more. Discover new perspectives.
           </h2>
-          <p className="mt-4 text-gray-600">
-            Setiap buku memiliki cerita, dan setiap pembaca memiliki perspektif. Temukan bacaan
-            berikutnya melalui rating, ulasan, dan rekomendasi dari sesama pecinta buku.
+          <p className="text-lg text-home-on-yellow-soft">
+            Every book becomes richer when shared. Build your personal library, reflect through
+            honest reviews, and connect with readers who linger on the same pages.
           </p>
 
-          {/* masalah -> solusi (social reading) */}
-          <ul className="mt-5 space-y-2 text-sm text-gray-600">
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5 text-accent" aria-hidden="true">
-                ✓
-              </span>
-              <span>Sulit menemukan buku yang cocok? Lihat rating &amp; ulasan pembaca lain.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5 text-accent" aria-hidden="true">
-                ✓
-              </span>
-              <span>
-                Bingung buku mana yang layak dibaca? Rekomendasi dari pembaca reputasi baik.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5 text-accent" aria-hidden="true">
-                ✓
-              </span>
-              <span>
-                Temukan teman membaca dengan selera yang sama; bagikan pengalaman + rating.
-              </span>
-            </li>
+          <ul className="space-y-4 pt-2">
+            {points.map((p) => (
+              <li key={p.title} className="flex items-start gap-3.5">
+                <span
+                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${p.dot}`}
+                >
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    {p.icon}
+                  </span>
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold text-home-dark-text">{p.title}</h3>
+                  <p className="text-sm text-home-on-yellow-soft">{p.desc}</p>
+                </div>
+              </li>
+            ))}
           </ul>
 
-          <a
-            href="/books"
-            className="mt-7 inline-block rounded-2xl bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent/90"
-          >
-            Mulai Jelajahi Buku
-          </a>
+          <div className="pt-4">
+            <a
+              href="/books"
+              className="inline-flex items-center justify-center gap-2 rounded bg-home-coral px-7 py-3.5 text-sm font-medium text-home-on-coral-soft transition-colors hover:bg-home-orange"
+            >
+              Start Exploring Books
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                arrow_forward
+              </span>
+            </a>
+          </div>
         </div>
 
-        {/* Visual pendukung CSS-only (tidak ada aset baru; bukan pengganti Bumi) */}
-        <div className="relative mx-auto h-44 w-44 sm:h-56 sm:w-56" aria-hidden="true">
-          <div className="absolute left-1/2 top-1/2 h-40 w-28 -translate-x-1/2 -translate-y-1/2 rotate-[-6deg] rounded-2xl bg-[color:var(--color-border,#e7e3dd)] shadow-sm" />
-          <div className="absolute left-1/2 top-1/2 h-40 w-28 -translate-x-1/2 -translate-y-1/2 rotate-[4deg] rounded-2xl bg-accent/80 shadow-sm" />
-          <div className="absolute left-1/2 top-1/2 h-40 w-28 -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-md">
-            <div className="m-3 h-3 w-3 rounded-full bg-accent" />
-            <div className="mx-3 mt-3 h-1.5 w-16 rounded bg-gray-200" />
-            <div className="mx-3 mt-2 h-1.5 w-20 rounded bg-gray-200" />
-            <div className="mx-3 mt-2 h-1.5 w-12 rounded bg-gray-200" />
+        <div className="lg:col-span-6">
+          {/* Visual: komposisi buku CSS (tanpa gambar dummy/remote) */}
+          <div className="relative overflow-hidden rounded-lg border-2 border-home-orange bg-white p-3 shadow-sm">
+            <div className="grid aspect-[4/3] grid-cols-3 items-end gap-2 rounded-md bg-home-purple-soft p-6">
+              <div className="h-3/4 rounded bg-home-purple" />
+              <div className="h-full rounded bg-home-pink" />
+              <div className="h-2/3 rounded bg-home-yellow" />
+              <div className="h-full rounded bg-home-turquoise" />
+              <div className="h-3/4 rounded bg-home-orange" />
+              <div className="h-5/6 rounded bg-home-mint" />
+            </div>
           </div>
         </div>
       </div>

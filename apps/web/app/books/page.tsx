@@ -1,10 +1,29 @@
 import BookCard, { type BookCardData } from '../../src/components/book-card'
-import EmptyState from '../../src/components/empty-state'
+import CatalogFilters from '../../src/components/catalog-filters'
+import CatalogHeader from '../../src/components/catalog-header'
 import OpenBookCard from '../../src/components/open-book-card'
+import ProfileFooter from '../../src/components/profile-footer'
 import SearchBar from '../../src/components/search-bar'
 import { withUserContext } from '../../src/lib/db'
 import { getUserClaims } from '../../src/lib/supabase'
 import { searchBooksServer } from './new/search'
+
+type RankedBook = BookCardData & {
+  rating: number | null
+  reviewCount: number
+  categories: string[]
+}
+
+const ACCENTS = [
+  'border-t-home-blue',
+  'border-t-home-coral',
+  'border-t-home-purple',
+  'border-t-home-orange',
+  'border-t-home-pink',
+  'border-t-home-turquoise',
+  'border-t-home-green',
+  'border-t-home-mint',
+]
 
 export default async function BooksPage({
   searchParams,
@@ -13,28 +32,26 @@ export default async function BooksPage({
 }) {
   const session = await getUserClaims()
   if (!session) return null
-
   const { q, sort } = await searchParams
   const query = q?.trim()
 
-  // `/books` membaca `public.books` (koleksi) + `books` Google live saat mencari.
-  let cards: BookCardData[]
+  let cards: RankedBook[] = []
   let liveCards: import('../../src/lib/book-search').BookCandidate[] = []
+
   if (query) {
-    const results = await searchBooksServer(query).catch(() => [])
-    cards = []
-    liveCards = results
+    liveCards = await searchBooksServer(query).catch(() => [])
   } else {
-    const stored = await withUserContext(session, async (tx) => {
+    cards = await withUserContext(session, async (tx) => {
       const list = await tx.books.findMany({ orderBy: { created_at: 'desc' }, take: 60 })
+      const aggs = await tx.reviews.groupBy({
+        by: ['book_id'],
+        where: { deleted_at: null },
+        _avg: { rating: true },
+        _count: true,
+      })
+      const amap = new Map(aggs.map((a) => [a.book_id, a]))
       if (sort === 'popular') {
-        const counts = await tx.reviews.groupBy({
-          by: ['book_id'],
-          where: { deleted_at: null },
-          _count: true,
-        })
-        const cmap = new Map(counts.map((c) => [c.book_id, c._count]))
-        list.sort((a, b) => (cmap.get(b.id) ?? 0) - (cmap.get(a.id) ?? 0))
+        list.sort((a, b) => (amap.get(b.id)?._count ?? 0) - (amap.get(a.id)?._count ?? 0))
       } else if (sort === 'evaluated') {
         const latest = await tx.reviews.groupBy({
           by: ['book_id'],
@@ -44,71 +61,84 @@ export default async function BooksPage({
         const lmap = new Map(latest.map((c) => [c.book_id, c._max.updated_at?.getTime() ?? 0]))
         list.sort((a, b) => (lmap.get(b.id) ?? 0) - (lmap.get(a.id) ?? 0))
       }
-      return list
-    }).catch(() => [])
-    cards = stored.map((b) => ({
-      id: b.id,
-      title: b.title,
-      authors: b.authors,
-      cover_url: b.cover_url,
-      published_date: b.published_date,
-      href: `/books/${b.id}`,
-    }))
-    // Langsung ada display buku: kalau koleksi kosong, tampilkan Google Books live.
-    if (cards.length === 0) {
-      const picks = await searchBooksServer('subject:fiction').catch(() => [])
-      cards = picks.slice(0, 20).map((b) => ({
+      return list.map((b) => ({
+        id: b.id,
         title: b.title,
         authors: b.authors,
         cover_url: b.cover_url,
         published_date: b.published_date,
+        href: `/books/${b.id}`,
+        rating: amap.get(b.id)?._avg.rating != null ? Number(amap.get(b.id)?._avg.rating) : null,
+        reviewCount: amap.get(b.id)?._count ?? 0,
+        categories: b.categories ?? [],
       }))
+    }).catch(() => [] as RankedBook[])
+
+    if (cards.length === 0) {
+      const picks = await searchBooksServer('subject:fiction').catch(() => [])
+      liveCards = picks.slice(0, 20)
     }
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-8">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Katalog Buku</h1>
-        <p className="mt-1 text-gray-500">
-          {query ? `Hasil pencarian "${query}"` : 'Koleksi kamu + terkini Google Books'}
-        </p>
-      </header>
+    <main className="min-h-screen bg-home-cream font-home-body text-home-dark-text">
+      <CatalogHeader />
 
-      <div className="mb-6 max-w-2xl">
-        <SearchBar defaultValue={query ?? ''} />
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <a href="/books?sort=popular" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
-          Most Popular
-        </a>
-        <a href="/books?sort=evaluated" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
-          Last Evaluated
-        </a>
-        <a href="/books/lists" className="rounded  px-3 py-1.5 text-sm hover:bg-gray-50">
-          Book Lists
-        </a>
-      </div>
-      <div className="mb-4">
-        <a
-          href="/books/new"
-          className="rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90"
-        >
-          + Tambah ke Koleksi
-        </a>
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 pb-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl flex-1">
+            <SearchBar defaultValue={query ?? ''} tone="blue" />
+          </div>
+          <CatalogFilters current={sort} />
+        </div>
+
+        <div className="mb-6 flex items-center justify-between">
+          <p className="text-sm text-home-secondary-text tabular-nums">
+            Menampilkan{' '}
+            <b className="text-home-dark-text">{cards.length + liveCards.length} buku</b> dari
+            Readora &amp; Open Library
+          </p>
+        </div>
+
+        {cards.length + liveCards.length > 0 ? (
+          <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {cards.map((c, i) => (
+              <BookCard
+                key={c.id ?? `${c.title}-${i}`}
+                book={{ ...c, accent: ACCENTS[i % ACCENTS.length] }}
+              />
+            ))}
+            {liveCards.map((c, i) => (
+              <OpenBookCard key={`live-${c.openlibrary_id ?? i}`} candidate={c} />
+            ))}
+          </section>
+        ) : (
+          <div className="mx-auto max-w-xl rounded-lg border border-home-outline bg-white px-6 py-16 text-center">
+            <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-home-coral text-home-on-coral-soft">
+              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+                library_books
+              </span>
+            </span>
+            <h2 className="font-home-display text-xl font-semibold text-home-dark-text">
+              Tidak ada buku yang cocok
+            </h2>
+            <p className="mt-2 text-base text-home-secondary-text">
+              Coba judul atau penulis lain, atau tambahkan buku dari Open Library ke Readora.
+            </p>
+            <a
+              href="/books/new"
+              className="mt-6 inline-flex items-center gap-2 rounded bg-home-blue px-5 py-2.5 text-sm font-medium text-home-on-secondary hover:bg-home-turquoise"
+            >
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                add
+              </span>
+              Tambah buku dari Open Library
+            </a>
+          </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {cards.map((c, i) => (
-          <BookCard key={c.id ?? `${c.title}-${i}`} book={c} />
-        ))}
-        {liveCards.map((c, i) => (
-          <OpenBookCard key={`live-${c.google_books_id ?? c.openlibrary_id ?? i}`} candidate={c} />
-        ))}
-      </div>
-      {cards.length === 0 && (
-        <p className="text-center text-gray-500 py-12">Tidak ada hasil. Coba kata kunci lain.</p>
-      )}
-    </section>
+      <ProfileFooter />
+    </main>
   )
 }

@@ -1,224 +1,151 @@
-import Image from 'next/image'
-import Link from 'next/link'
+import BookShowcase from '../../../src/components/book-showcase'
+import EvaluationPanel from '../../../src/components/evaluation-panel'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
-import BookActions from './book-actions'
-import FavoriteButton from './favorite-button'
 import ReviewsSection, { type ReviewView } from './reviews-section'
 
 export default async function BookDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getUserClaims()
   if (!session) return null
-
-  // Next.js 16: params adalah Promise -> harus await.
   const { id } = await params
-
   const claims = session
-  const { book, avgRating, ratingCount, yourRating, yourStatus, reviews, favorited } =
-    await withUserContext(claims, async (tx) => {
-      const book = await tx.books.findUnique({ where: { id: id } })
-      const agg = await tx.reviews.aggregate({
-        where: { book_id: id, deleted_at: null },
-        _avg: { rating: true },
-        _count: true,
-      })
-      const your = await tx.reviews.findFirst({
-        where: { book_id: id, user_id: claims.sub, deleted_at: null },
-      })
-      const lib = await tx.library_entries.findUnique({
-        where: { user_id_book_id: { user_id: claims.sub, book_id: id } },
-      })
-      return {
-        book,
-        avgRating: agg._avg.rating ? Number(agg._avg.rating) : null,
-        ratingCount: agg._count,
-        yourRating: your ? Number(your.rating) : null,
-        yourStatus: lib?.status ?? null,
-        favorited:
-          (await tx.book_favorites
-            .findUnique({ where: { user_id_book_id: { user_id: claims.sub, book_id: id } } })
-            .catch(() => null)) != null,
-        reviews: await (async () => {
-          const reviewRows = await tx.reviews.findMany({
-            where: { book_id: id, deleted_at: null },
-            orderBy: { created_at: 'desc' },
-            take: 50,
-          })
-          const reviewIds = reviewRows.map((r) => r.id)
-          const likes = reviewIds.length
-            ? await tx.likes.findMany({ where: { review_id: { in: reviewIds } } })
-            : []
-          const commentRows = reviewIds.length
-            ? await tx.comments.findMany({
-                where: { review_id: { in: reviewIds } },
-                orderBy: { created_at: 'asc' },
-              })
-            : []
-          const reviews: ReviewView[] = reviewRows.map((r) => ({
-            id: r.id,
-            user_id: r.user_id,
-            rating: Number(r.rating),
-            title: r.title,
-            content: r.content,
-            created_at: r.created_at.toISOString(),
-            likesCount: likes.filter((l) => l.review_id === r.id).length,
-            likedByMe: likes.some((l) => l.review_id === r.id && l.user_id === claims.sub),
-            comments: commentRows
-              .filter((c) => c.review_id === r.id)
-              .map((c) => ({
-                id: c.id,
-                user_id: c.user_id,
-                content: c.content,
-                created_at: c.created_at.toISOString(),
-              })),
-          }))
-          return reviews
-        })(),
-      }
-    })
 
-  if (!book) {
+  const data = await withUserContext(claims, async (tx) => {
+    const book = await tx.books.findUnique({ where: { id } })
+    const agg = await tx.reviews.aggregate({
+      where: { book_id: id, deleted_at: null },
+      _avg: { rating: true },
+      _count: true,
+    })
+    const your = await tx.reviews.findFirst({
+      where: { book_id: id, user_id: claims.sub, deleted_at: null },
+    })
+    const lib = await tx.library_entries.findUnique({
+      where: { user_id_book_id: { user_id: claims.sub, book_id: id } },
+    })
+    const favorited =
+      (await tx.book_favorites
+        .findUnique({ where: { user_id_book_id: { user_id: claims.sub, book_id: id } } })
+        .catch(() => null)) != null
+    const reviewRows = await tx.reviews.findMany({
+      where: { book_id: id, deleted_at: null },
+      orderBy: { created_at: 'desc' },
+      take: 50,
+    })
+    const reviewIds = reviewRows.map((r) => r.id)
+    const followingRows = await tx.follows.findMany({
+      where: {
+        follower_id: claims.sub,
+        following_id: { in: [...new Set(reviewRows.map((r) => r.user_id))] },
+      },
+      select: { following_id: true },
+    })
+    const followingIds = new Set(followingRows.map((f) => f.following_id))
+    const likes = reviewIds.length
+      ? await tx.likes.findMany({ where: { review_id: { in: reviewIds } } })
+      : []
+    const commentRows = reviewIds.length
+      ? await tx.comments.findMany({
+          where: { review_id: { in: reviewIds } },
+          orderBy: { created_at: 'asc' },
+        })
+      : []
+    const profiles = await Promise.all(
+      [...new Set([...reviewRows.map((r) => r.user_id), ...commentRows.map((c) => c.user_id)])].map(
+        (uid) => tx.profiles.findUnique({ where: { id: uid } }).catch(() => null),
+      ),
+    )
+    const pmap = new Map(
+      profiles.filter((p): p is NonNullable<typeof p> => p != null).map((p) => [p.id, p]),
+    )
+    const reviews: ReviewView[] = reviewRows.map((r) => ({
+      id: r.id,
+      user_id: r.user_id,
+      rating: Number(r.rating),
+      title: r.title,
+      content: r.content,
+      created_at: r.created_at.toISOString(),
+      likesCount: likes.filter((l) => l.review_id === r.id).length,
+      likedByMe: likes.some((l) => l.review_id === r.id && l.user_id === claims.sub),
+      followingByMe: followingIds.has(r.user_id),
+      comments: commentRows
+        .filter((c) => c.review_id === r.id)
+        .map((c) => ({
+          id: c.id,
+          user_id: c.user_id,
+          content: c.content,
+          created_at: c.created_at.toISOString(),
+        })),
+    }))
+    return {
+      book,
+      avgRating: agg._avg.rating ? Number(agg._avg.rating) : null,
+      ratingCount: agg._count,
+      yourRating: your ? Number(your.rating) : null,
+      yourStatus: lib?.status ?? null,
+      progress: lib?.progress ?? 0,
+      favorited,
+      reviews,
+      pmap,
+    }
+  })
+
+  if (!data?.book) {
     return (
-      <section className="mx-auto w-full max-w-2xl px-4 py-8 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Buku tidak ditemukan</h1>
-        <p className="mt-2 text-gray-500">Buku dengan ID tersebut tidak ada di koleksi.</p>
-        <Link
-          href="/books"
-          className="mt-4 inline-block text-sm font-medium text-accent hover:text-accent"
-        >
-          ← Kembali ke daftar
-        </Link>
-      </section>
+      <main className="min-h-screen bg-home-cream px-4 py-16 text-center text-home-secondary-text">
+        Buku tidak ditemukan.{' '}
+        <a href="/books" className="text-home-purple hover:underline">
+          Kembali ke katalog
+        </a>
+      </main>
     )
   }
 
+  const {
+    book,
+    avgRating,
+    ratingCount,
+    yourRating,
+    yourStatus,
+    progress,
+    favorited,
+    reviews,
+    pmap,
+  } = data
+
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-8">
-      <Link
-        href="/books"
-        className="mb-4 inline-flex items-center text-sm text-gray-500 hover:text-accent"
-      >
-        ← Kembali
-      </Link>
+    <main className="min-h-screen bg-home-cream font-home-body text-home-dark-text">
+      <BookShowcase
+        book={{
+          id: book.id,
+          title: book.title,
+          authors: book.authors,
+          cover_url: book.cover_url,
+          description: book.description,
+          published_date: book.published_date,
+          categories: book.categories ?? [],
+        }}
+        avgRating={avgRating}
+        ratingCount={ratingCount}
+        yourRating={yourRating}
+        yourStatus={yourStatus}
+        progress={progress}
+        favorited={favorited}
+      />
 
-      <article className="space-y-6">
-        <header>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">{book.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-gray-500">
-            <span>{book.authors.join(', ') || 'Penulis tidak diketahui'}</span>
-            {book.published_date && <time>{book.published_date}</time>}
-            {book.publisher && <span>{book.publisher}</span>}
-          </div>
-        </header>
+      <EvaluationPanel bookId={book.id} yourRating={yourRating} />
 
-        {/* Rating agregat + My Library */}
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          {avgRating !== null ? (
-            <span>
-              ★ {avgRating.toFixed(1)} <span className="text-gray-400">({ratingCount} ulasan)</span>
-            </span>
-          ) : (
-            <span>Belum ada rating</span>
-          )}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="font-home-display text-2xl font-semibold text-home-dark-text md:text-3xl">
+            Reader Reviews
+          </h2>
+          <span className="text-sm text-home-secondary-text tabular-nums">
+            {reviews.length} ulasan
+          </span>
         </div>
-
-        <div className="flex items-center gap-2">
-          <FavoriteButton bookId={book.id} initialFavorited={favorited} />
-        </div>
-        <BookActions bookId={book.id} yourRating={yourRating} yourStatus={yourStatus} />
-
-        <section className="mt-8">
-          <h2 className="mb-4 text-xl font-bold text-gray-900">Ulasan</h2>
-          <ReviewsSection reviews={reviews} me={claims.sub} />
-        </section>
-
-        <div className="flex gap-6">
-          <div className="flex-shrink-0 w-48">
-            {book.cover_url ? (
-              <Image
-                src={book.cover_url}
-                alt={book.title}
-                width={192}
-                height={288}
-                className="rounded-2xl shadow-md object-cover"
-              />
-            ) : (
-              <div className="aspect-[2/3] rounded-2xl bg-gray-100 flex items-center justify-center">
-                <svg
-                  className="h-24 w-24 text-gray-300"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <title>Placeholder cover</title>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 space-y-4">
-            {book.description && (
-              <div className="prose prose-sm max-w-none text-gray-700">
-                <p className="whitespace-pre-wrap">{book.description}</p>
-              </div>
-            )}
-
-            <dl className="space-y-2 text-sm">
-              {book.isbn13 && (
-                <div className="flex gap-2">
-                  <dt className="font-medium text-gray-500 w-24">ISBN-13</dt>
-                  <dd className="text-gray-900">{book.isbn13}</dd>
-                </div>
-              )}
-              {book.isbn10 && !book.isbn13 && (
-                <div className="flex gap-2">
-                  <dt className="font-medium text-gray-500 w-24">ISBN-10</dt>
-                  <dd className="text-gray-900">{book.isbn10}</dd>
-                </div>
-              )}
-              {book.google_books_id && (
-                <div className="flex gap-2">
-                  <dt className="font-medium text-gray-500 w-24">Google Books</dt>
-                  <dd className="text-gray-900 font-mono text-xs">{book.google_books_id}</dd>
-                </div>
-              )}
-              {book.openlibrary_id && (
-                <div className="flex gap-2">
-                  <dt className="font-medium text-gray-500 w-24">Open Library</dt>
-                  <dd className="text-gray-900 font-mono text-xs">{book.openlibrary_id}</dd>
-                </div>
-              )}
-              {book.categories.length > 0 && (
-                <div className="flex gap-2">
-                  <dt className="font-medium text-gray-500 w-24">Kategori</dt>
-                  <dd className="flex flex-wrap gap-1">
-                    {book.categories.map((c) => (
-                      <span
-                        key={c}
-                        className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            <p className="pt-4   text-xs text-gray-400">
-              Katalog `public.books` insert-only — kamu bisa tambah; tidak bisa edit/hapus. Rating &
-              library kamu terpisah.
-            </p>
-          </div>
-        </div>
-      </article>
-    </section>
+        <ReviewsSection reviews={reviews} me={claims.sub} profiles={pmap} />
+      </section>
+    </main>
   )
 }

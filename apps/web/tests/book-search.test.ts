@@ -4,138 +4,116 @@ import { searchBooks } from '../src/lib/book-search'
 const realFetch = globalThis.fetch
 afterEach(() => {
   globalThis.fetch = realFetch
+  delete process.env.GOOGLE_BOOKS_API_KEY
 })
 
-describe('searchBooks (Google Books keyless + Open Library fallback)', () => {
-  test('Google Books keyless: URL tanpa key, map volumeInfo + isbn', async () => {
-    delete process.env.GOOGLE_BOOKS_API_KEY
-    let calledUrl = ''
+const ol = (docs: unknown[]) => ({ ok: true, json: async () => ({ docs }) }) as unknown as Response
+const olFail = () => ({ ok: false, json: async () => ({}) }) as unknown as Response
+
+describe('searchBooks (Open Library ONLY)', () => {
+  test('Open Library dipanggil sekali; tidak ada Google fallback', async () => {
+    const urls: string[] = []
     globalThis.fetch = (async (url: string) => {
-      calledUrl = url
-      return {
-        ok: true,
-        json: async () => ({
-          items: [
-            {
-              id: 'gb-1',
-              volumeInfo: {
-                title: 'Judul',
-                authors: ['A'],
-                industryIdentifiers: [
-                  { type: 'ISBN_10', identifier: '1234567890' },
-                  { type: 'ISBN_13', identifier: '9781234567890' },
-                ],
-                categories: ['Fiction'],
-              },
-            },
-          ],
-        }),
-      } as unknown as Response
+      urls.push(url)
+      return ol([{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }])
     }) as typeof fetch
     const r = await searchBooks('hello')
-    expect(calledUrl).toContain('https://www.googleapis.com/books/v1/volumes')
-    expect(calledUrl).not.toContain('key=')
-    expect(r.length).toBe(1)
-    expect(r[0].google_books_id).toBe('gb-1')
-    expect(r[0].isbn10).toBe('1234567890')
-    expect(r[0].isbn13).toBe('9781234567890')
-    expect(r[0].authors).toEqual(['A'])
-  })
-
-  test('fallback Open Library kalau Google kosong/error', async () => {
-    let calls = 0
-    globalThis.fetch = (async (url: string) => {
-      calls++
-      if (url.includes('googleapis'))
-        return { ok: false, json: async () => ({}) } as unknown as Response
-      return {
-        ok: true,
-        json: async () => ({
-          docs: [{ key: '/works/OL1W', title: 'OL', author_name: ['B'], isbn: ['9780000000001'] }],
-        }),
-      } as unknown as Response
-    }) as typeof fetch
-    const r = await searchBooks('x')
-    expect(calls).toBe(2)
+    expect(urls[0]).toContain('https://openlibrary.org/search.json')
+    expect(urls.length).toBe(1)
+    expect(urls.join(' ')).not.toContain('googleapis.com')
     expect(r[0].source).toBe('openlibrary')
-    expect(r[0].title).toBe('OL')
-    expect(r[0].isbn13 ?? r[0].isbn10).toBe('9780000000001')
-  })
-
-  test('drop kandidat tanpa identifier apa pun (books_has_identifier)', async () => {
-    globalThis.fetch = (async () =>
-      ({
-        ok: true,
-        json: async () => ({ items: [{ id: '', volumeInfo: { title: 'no-id', authors: [] } }] }),
-      }) as unknown as Response) as typeof fetch
-    const r = await searchBooks('x')
-    expect(r.length).toBe(0)
-  })
-
-  test('partial metadata aman (authors/categories kosong, published_date teks)', async () => {
-    globalThis.fetch = (async () =>
-      ({
-        ok: true,
-        json: async () => ({
-          items: [{ id: 'gb-2', volumeInfo: { title: 'T', publishedDate: '2020' } }],
-        }),
-      }) as unknown as Response) as typeof fetch
-    const r = await searchBooks('x')
-    expect(r[0].authors).toEqual([])
+    expect(r[0].openlibrary_id).toBe('/works/OL1W')
+    expect(r[0].isbn13).toBe('9780000000001')
     expect(r[0].categories).toEqual([])
-    expect(r[0].published_date).toBe('2020')
-    expect(r[0].google_books_id).toBe('gb-2')
   })
 
-  test('Google keyless TANPA key bila GOOGLE_BOOKS_API_KEY kosong', async () => {
-    delete process.env.GOOGLE_BOOKS_API_KEY
-    let url = ''
-    globalThis.fetch = (async (u: string) => {
-      url = u
-      return {
-        ok: true,
-        json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }),
-      } as unknown as Response
+  test('Open Library kosong → [] tanpa fallback Google', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      return ol([])
     }) as typeof fetch
-    await searchBooks('x')
-    expect(url).not.toContain('key=')
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
   })
 
-  test('pakai key server-only bila GOOGLE_BOOKS_API_KEY di-set', async () => {
-    process.env.GOOGLE_BOOKS_API_KEY = 'SERVERKEY123'
-    let url = ''
-    globalThis.fetch = (async (u: string) => {
-      url = u
-      return {
-        ok: true,
-        json: async () => ({ items: [{ id: 'g', volumeInfo: { title: 'T' } }] }),
-      } as unknown as Response
+  test('Open Library error → [] tanpa fallback Google', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      return olFail()
     }) as typeof fetch
-    await searchBooks('x')
-    expect(url).toContain('key=SERVERKEY123')
-    delete process.env.GOOGLE_BOOKS_API_KEY
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
   })
 
-  test('Open Library fallback memetakan cover_i -> covers.openlibrary.org', async () => {
-    globalThis.fetch = (async (url: string) => {
-      if (url.includes('googleapis'))
-        return { ok: false, json: async () => ({}) } as unknown as Response
-      return {
-        ok: true,
-        json: async () => ({
-          docs: [
-            {
-              key: '/works/OL1W',
-              title: 'OL',
-              author_name: ['B'],
-              isbn: ['9780000000001'],
-              cover_i: 12345,
-            },
-          ],
-        }),
-      } as unknown as Response
-    }) as typeof fetch
+  test('cover_i -> covers.openlibrary.org; tanpa cover aman', async () => {
+    globalThis.fetch = (async () =>
+      ol([
+        {
+          key: '/works/OL2W',
+          title: 'A',
+          author_name: ['B'],
+          isbn: ['9780000000002'],
+          cover_i: 12345,
+        },
+        { key: '/works/OL3W', title: 'B', author_name: ['C'], isbn: ['9780000000003'] },
+      ])) as typeof fetch
     const r = await searchBooks('x')
     expect(r[0].cover_url).toBe('https://covers.openlibrary.org/b/id/12345-M.jpg')
+    expect(r[1].cover_url).toBeUndefined()
+  })
+
+  test('first_publish_year → published_date string', async () => {
+    globalThis.fetch = (async () =>
+      ol([
+        {
+          key: '/works/OL9W',
+          title: 'T',
+          author_name: [],
+          first_publish_year: 1999,
+          isbn: ['9780000000009'],
+        },
+      ])) as typeof fetch
+    const r = await searchBooks('x')
+    expect(r[0].published_date).toBe('1999')
+  })
+
+  test('Open Library transport rejection → [] tanpa fallback Google', async () => {
+    let calls = 0
+    globalThis.fetch = (async () => {
+      calls++
+      throw new Error('network')
+    }) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+    expect(calls).toBe(1)
+  })
+
+  test('Open Library invalid JSON → []', async () => {
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        json: async () => {
+          throw new Error('bad json')
+        },
+      }) as unknown as Response) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+  })
+
+  test('drop kandidat tanpa identifier', async () => {
+    globalThis.fetch = (async () => ol([{ title: 'no-id', author_name: [] }])) as typeof fetch
+    expect(await searchBooks('x')).toEqual([])
+  })
+
+  test('GOOGLE_BOOKS_API_KEY tidak dipakai', async () => {
+    process.env.GOOGLE_BOOKS_API_KEY = 'SHOULD_NOT_LEAK'
+    let url = ''
+    globalThis.fetch = (async (u: string) => {
+      url = u
+      return ol([{ key: '/works/OL1W', title: 'T', isbn: ['9780000000001'] }])
+    }) as typeof fetch
+    await searchBooks('x')
+    expect(url).not.toContain('SHOULD_NOT_LEAK')
+    expect(url).not.toContain('key=')
   })
 })

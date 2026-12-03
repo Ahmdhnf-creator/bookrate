@@ -1,4 +1,9 @@
 import BookCard from '../../../src/components/book-card'
+import ProfileEmpty from '../../../src/components/profile-empty'
+import ProfileFooter from '../../../src/components/profile-footer'
+import ProfileHeader from '../../../src/components/profile-header'
+import ProfileSection from '../../../src/components/profile-section'
+import ProfileTabs from '../../../src/components/profile-tabs'
 import { withUserContext } from '../../../src/lib/db'
 import { getUserClaims } from '../../../src/lib/supabase'
 import { followForm } from './follow-form'
@@ -9,7 +14,10 @@ type ReviewLite = {
   rating: number
   title: string | null
   content: string | null
+  created_at: Date
 }
+
+const date = (d: Date) => new Date(d).toISOString().slice(0, 10)
 
 export default async function PublicProfilePage({
   params,
@@ -21,7 +29,8 @@ export default async function PublicProfilePage({
   const session = await getUserClaims()
   if (!session) return null
   const { username } = await params
-  const { section } = await searchParams // null = semua section sejajar; set = hanya itu memenuhi
+  const { section: sectionParam } = await searchParams
+  const section = sectionParam ?? 'dibaca'
 
   const data = await withUserContext(session, async (tx) => {
     const profile = await tx.profiles.findFirst({ where: { username } }).catch(() => null)
@@ -32,7 +41,9 @@ export default async function PublicProfilePage({
     const iFollow =
       (await tx.follows
         .findUnique({
-          where: { follower_id_following_id: { follower_id: session.sub, following_id: id } },
+          where: {
+            follower_id_following_id: { follower_id: session.sub, following_id: id },
+          },
         })
         .catch(() => null)) != null
     const reviewsRaw = await tx.reviews
@@ -66,21 +77,24 @@ export default async function PublicProfilePage({
       rating: Number(r.rating),
       title: r.title,
       content: r.content,
+      created_at: r.created_at,
     }))
     return { profile, followers, following, iFollow, reviews, read, wantToRead, books }
   }).catch(() => null)
 
   if (!data)
     return (
-      <section className="mx-auto max-w-[935px] px-4 py-8">
-        <p className="text-gray-500">Pengguna tidak ditemukan.</p>
-      </section>
+      <main className="min-h-screen bg-home-cream px-4 py-16 text-center text-home-secondary-text">
+        Pengguna tidak ditemukan.
+      </main>
     )
+
   const { profile, followers, following, iFollow, reviews, read, wantToRead, books } = data
   const isMe = profile.id === session.sub
+  const base = `/users/${profile.username}`
 
-  const renderGrid = (items: { id: string; book_id: string }[]) => (
-    <div className="grid grid-cols-3 gap-1 sm:gap-3">
+  const grid = (items: { id: string; book_id: string }[]) => (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 sm:gap-6">
       {items.map((l) => {
         const b = books.get(l.book_id)
         return b ? (
@@ -100,149 +114,168 @@ export default async function PublicProfilePage({
   )
 
   return (
-    <section className="mx-auto w-full max-w-[935px] px-4 py-8">
-      {/* header */}
-      <header className="flex items-start gap-8 pb-8">
-        {profile.avatar_url ? (
-          // biome-ignore lint/performance/noImgElement: arbitrary avatar host
-          <img
-            src={profile.avatar_url}
-            alt={profile.username}
-            className="h-24 w-24 rounded-full object-cover sm:h-36 sm:w-36"
-          />
-        ) : (
-          <div className="h-24 w-24 rounded-full bg-gray-200 sm:h-36 sm:w-36" aria-hidden="true" />
-        )}
-        <div className="flex-1 space-y-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-xl font-normal text-gray-900">{profile.username}</h1>
-            {isMe ? (
-              <a
-                href="/account/edit"
-                className="rounded-2xl bg-gray-100 px-4 py-1.5 text-sm font-medium hover:bg-gray-200"
+    <main className="min-h-screen bg-home-cream font-home-body text-home-dark-text">
+      <ProfileHeader
+        identity={{
+          displayName: profile.display_name ?? profile.username,
+          username: profile.username,
+          bio: profile.bio ?? null,
+          avatarUrl: profile.avatar_url ?? null,
+          badge: isMe ? 'My Profile' : undefined,
+        }}
+        stats={{
+          booksRead: read.length,
+          followers,
+          following,
+          statsHref: {
+            booksRead: `${base}?section=dibaca`,
+            followers: `${base}/followers`,
+            following: `${base}/following`,
+          },
+        }}
+        action={
+          isMe ? (
+            <a
+              href="/account/edit"
+              className="inline-flex items-center justify-center gap-2 rounded bg-home-turquoise px-5 py-2.5 text-sm font-medium text-home-on-turquoise-soft shadow-sm hover:bg-home-mint"
+            >
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                edit
+              </span>
+              Edit Profile
+            </a>
+          ) : (
+            <form action={followForm}>
+              <input type="hidden" name="id" value={profile.id} />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded bg-home-purple px-5 py-2.5 text-sm font-medium text-white hover:bg-home-primary-container"
               >
-                Edit profil
-              </a>
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  {iFollow ? 'person_remove' : 'person_add'}
+                </span>
+                {iFollow ? 'Unfollow' : 'Follow'}
+              </button>
+            </form>
+          )
+        }
+      />
+
+      <ProfileTabs base={base} current={section} count={3} />
+
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        {section === 'dibaca' && (
+          <ProfileSection
+            title="Buku Dibaca"
+            subtitle="Finished and currently reading titles from this reader's public library."
+            countLabel={`${read.length} Books`}
+            color="blue"
+          >
+            {read.length === 0 ? (
+              <ProfileEmpty
+                icon="menu_book"
+                title="Belum ada buku publik."
+                desc="Pembaca ini belum membagikan buku yang dibacanya."
+                href="/books"
+                cta="Jelajahi Buku"
+                color="blue"
+              />
             ) : (
-              <form action={followForm}>
-                <input type="hidden" name="id" value={profile.id} />
-                <button
-                  type="submit"
-                  className="rounded-2xl bg-accent px-4 py-1.5 text-sm font-medium text-white"
-                >
-                  {iFollow ? 'Unfollow' : 'Follow'}
-                </button>
-              </form>
+              grid(read)
             )}
-          </div>
-          <ul className="flex gap-8 text-sm">
-            <li>
-              <b>{read.length}</b> dibaca
-            </li>
-            <li>
-              <a href={`/users/${profile.username}/followers`} className="hover:underline">
-                <b>{followers}</b> pengikut
-              </a>
-            </li>
-            <li>
-              <a href={`/users/${profile.username}/following`} className="hover:underline">
-                <b>{following}</b> diikuti
-              </a>
-            </li>
-          </ul>
-          <div>
-            <p className="font-semibold text-gray-900">
-              {profile.display_name ?? profile.username}
-            </p>
-            {profile.bio && <p className="text-sm text-gray-600">{profile.bio}</p>}
-          </div>
-        </div>
-      </header>
+          </ProfileSection>
+        )}
 
-      {/* nav kategori */}
-      <nav className="flex flex-wrap justify-center gap-4 border-t py-3 text-sm">
-        <a
-          href={`/users/${profile.username}`}
-          className={!section ? 'font-semibold text-gray-900' : 'text-gray-400'}
-        >
-          Semua
-        </a>
-        <a
-          href={`/users/${profile.username}?section=dibaca`}
-          className={section === 'dibaca' ? 'font-semibold text-gray-900' : 'text-gray-400'}
-        >
-          Buku Dibaca
-        </a>
-        <a
-          href={`/users/${profile.username}?section=booklist`}
-          className={section === 'booklist' ? 'font-semibold text-gray-900' : 'text-gray-400'}
-        >
-          Book List
-        </a>
-        <a
-          href={`/users/${profile.username}?section=ulasan`}
-          className={section === 'ulasan' ? 'font-semibold text-gray-900' : 'text-gray-400'}
-        >
-          Ulasan
-        </a>
-      </nav>
-
-      {/* semua kategori sejajar berdampingan; klik header -> hanya kategori itu memenuhi */}
-      {(!section || section === 'ulasan') && (
-        <section className="mt-6">
-          <a
-            href={`/users/${profile.username}?section=ulasan`}
-            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
+        {section === 'booklist' && (
+          <ProfileSection
+            title="Book List"
+            subtitle="Public Want to Read titles from this reader."
+            countLabel={`${wantToRead.length} Saved`}
+            color="coral"
           >
-            Ulasan <span className="text-sm text-gray-400">({reviews.length})</span>
-          </a>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {reviews.map((r) => (
-              <a
-                key={r.id}
-                href={`/books/${r.book_id}`}
-                className="rounded-2xl bg-white p-3 shadow-sm hover:bg-gray-50"
-              >
-                <span className="text-amber-500">★ {r.rating.toFixed(1)}</span> {r.title ?? ''}
-                <p className="text-sm text-gray-600 line-clamp-2">{r.content ?? ''}</p>
-              </a>
-            ))}
-            {reviews.length === 0 && <p className="text-gray-500 py-4">Belum ada ulasan.</p>}
-          </div>
-        </section>
-      )}
+            {wantToRead.length === 0 ? (
+              <ProfileEmpty
+                icon="bookmark_add"
+                title="Book list masih kosong."
+                desc="Pembaca ini belum membagikan daftar bacaannya."
+                href="/books"
+                cta="Cari Buku"
+                color="coral"
+              />
+            ) : (
+              grid(wantToRead)
+            )}
+          </ProfileSection>
+        )}
 
-      {(!section || section === 'dibaca') && (
-        <section className="mt-6">
-          <a
-            href={`/users/${profile.username}?section=dibaca`}
-            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
+        {section === 'ulasan' && (
+          <ProfileSection
+            title="Ulasan"
+            subtitle="Latest active reviews from this reader (up to 30)."
+            countLabel={`${reviews.length} Reviews`}
+            color="yellow"
           >
-            Buku Dibaca <span className="text-sm text-gray-400">({read.length})</span>
-          </a>
-          {read.length === 0 ? (
-            <p className="text-gray-500 py-4">Kosong / tidak publik.</p>
-          ) : (
-            renderGrid(read)
-          )}
-        </section>
-      )}
+            {reviews.length === 0 ? (
+              <ProfileEmpty
+                icon="rate_review"
+                title="Belum ada ulasan."
+                desc="Pembaca ini belum membagikan ulasannya."
+                href="/books"
+                cta="Temukan Buku"
+                color="yellow"
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {reviews.map((r) => {
+                  const b = books.get(r.book_id)
+                  return (
+                    <a
+                      key={r.id}
+                      href={`/books/${r.book_id}`}
+                      className="group flex items-start gap-4 rounded-md border border-home-outline bg-white p-5 hover:border-home-yellow"
+                    >
+                      {b?.cover_url ? (
+                        // biome-ignore lint/performance/noImgElement: arbitrary cover host
+                        <img
+                          src={b.cover_url}
+                          alt={b.title}
+                          className="h-24 w-16 shrink-0 rounded-sm object-cover shadow-sm"
+                        />
+                      ) : (
+                        <span
+                          className="h-24 w-16 shrink-0 rounded-sm bg-home-surface-container"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1 gap-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-0.5 text-sm text-home-yellow">
+                            <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                              star
+                            </span>
+                            {r.rating.toFixed(1)}
+                          </span>
+                          <span className="text-xs text-home-secondary-text">
+                            {date(r.created_at)}
+                          </span>
+                        </div>
+                        <h3 className="truncate text-base font-semibold text-home-dark-text group-hover:text-home-deep-sapphire">
+                          {r.title ?? b?.title ?? 'Ulasan'}
+                        </h3>
+                        <p className="line-clamp-2 text-sm text-home-secondary-text">
+                          {r.content ?? ''}
+                        </p>
+                      </div>
+                    </a>
+                  )
+                })}
+              </div>
+            )}
+          </ProfileSection>
+        )}
+      </div>
 
-      {(!section || section === 'booklist') && (
-        <section className="mt-6">
-          <a
-            href={`/users/${profile.username}?section=booklist`}
-            className="mb-3 block text-lg font-bold text-gray-900 hover:underline"
-          >
-            Book List <span className="text-sm text-gray-400">({wantToRead.length})</span>
-          </a>
-          {wantToRead.length === 0 ? (
-            <p className="text-gray-500 py-4">Kosong / tidak publik.</p>
-          ) : (
-            renderGrid(wantToRead)
-          )}
-        </section>
-      )}
-    </section>
+      <ProfileFooter />
+    </main>
   )
 }

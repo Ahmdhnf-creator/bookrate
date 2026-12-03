@@ -42,7 +42,7 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
   }, [query])
 
   async function save(candidate: BookCandidate) {
-    setSaving(candidate.google_books_id ?? candidate.openlibrary_id ?? candidate.isbn13 ?? null)
+    setSaving(candidate.openlibrary_id ?? candidate.isbn13 ?? candidate.isbn10 ?? null)
     setMessage(null)
     try {
       const r = await createBookFromCandidate(candidate, claims)
@@ -58,7 +58,7 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
     <div className="space-y-5">
       <div>
         <label htmlFor="q" className="block text-sm font-medium text-gray-700">
-          Cari buku (Google Books / Open Library)
+          Cari buku (Open Library)
         </label>
         <input
           id="q"
@@ -75,8 +75,8 @@ export default function BookSearch({ claims }: { claims: UserContext }) {
 
       <div className="space-y-2">
         {results.map((c) => {
-          const key = c.google_books_id ?? c.openlibrary_id ?? c.isbn13 ?? c.isbn10 ?? c.title
-          const busy = saving === (c.google_books_id ?? c.openlibrary_id ?? c.isbn13 ?? null)
+          const key = c.openlibrary_id ?? c.isbn13 ?? c.isbn10 ?? c.title
+          const busy = saving === (c.openlibrary_id ?? c.isbn13 ?? c.isbn10 ?? null)
           return (
             <div
               key={key}

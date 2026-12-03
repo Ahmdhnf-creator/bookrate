@@ -30,21 +30,21 @@ export default function ProfileForm({
           )
         })
       }
-      className="space-y-4 max-w-md"
+      className="max-w-md space-y-4"
     >
       <div>
-        <label htmlFor="display_name" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="display_name" className="block text-sm font-medium text-home-dark-text">
           Nickname (nama tampil)
         </label>
         <input
           id="display_name"
           name="display_name"
           defaultValue={display_name ?? ''}
-          className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-home-outline bg-white px-3 py-2 text-sm text-home-dark-text"
         />
       </div>
       <div>
-        <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="username" className="block text-sm font-medium text-home-dark-text">
           Username (unik, 3-30)
         </label>
         <input
@@ -54,17 +54,17 @@ export default function ProfileForm({
           minLength={3}
           maxLength={30}
           defaultValue={username}
-          className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-home-outline bg-white px-3 py-2 text-sm text-home-dark-text"
         />
       </div>
       <div>
-        <label htmlFor="avatar_url" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="avatar_url" className="block text-sm font-medium text-home-dark-text">
           Foto profil
         </label>
         <div className="mt-1">
           <AvatarUpload currentUrl={avatarUrl} onUploaded={(u) => setAvatarUrl(u)} />
         </div>
-        <label htmlFor="avatar_url" className="mt-2 block text-xs text-gray-500">
+        <label htmlFor="avatar_url" className="mt-2 block text-xs text-home-secondary-text">
           atau isi URL gambar
         </label>
         <input
@@ -74,7 +74,7 @@ export default function ProfileForm({
           placeholder="https://…/foto.jpg"
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
-          className="mt-1 w-full rounded-2xl  px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-home-outline bg-white px-3 py-2 text-sm text-home-dark-text"
         />
       </div>
       <button
@@ -84,7 +84,7 @@ export default function ProfileForm({
       >
         Simpan Perubahan
       </button>
-      {msg && <p className="text-sm text-gray-600">{msg}</p>}
+      {msg && <p className="text-sm text-home-secondary-text">{msg}</p>}
     </form>
   )
 }

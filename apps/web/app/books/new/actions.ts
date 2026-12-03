@@ -6,7 +6,7 @@ import type { BookCandidate } from '../../../src/lib/book-search'
 
 export type CreateBookStatus = 'saved' | 'duplicate' | 'invalid' | 'unauthenticated'
 
-/** INSERT public.books ON CONFLICT DO NOTHING (first-writer-wins); insert-only klien. */
+/** INSERT public.books ON CONFLICT DO NOTHING (first-writer-wins); insert-only klien; Open Library only. */
 export async function createBookFromCandidate(
   candidate: BookCandidate,
   claims: UserContext | null,
@@ -17,10 +17,9 @@ export async function createBookFromCandidate(
   const inserted = await withUserContext(claims, async (tx) => {
     const rows = await tx.$queryRaw<{ id: string }[]>`
       INSERT INTO public.books
-        (google_books_id, openlibrary_id, isbn10, isbn13, title, authors, description, publisher, published_date, cover_url, categories)
+        (openlibrary_id, isbn10, isbn13, title, authors, description, publisher, published_date, cover_url, categories)
       VALUES
-        (${candidate.google_books_id ?? null}, ${candidate.openlibrary_id ?? null},
-         ${candidate.isbn10 ?? null}, ${candidate.isbn13 ?? null},
+        (${candidate.openlibrary_id ?? null}, ${candidate.isbn10 ?? null}, ${candidate.isbn13 ?? null},
          ${candidate.title}, ${candidate.authors}, ${candidate.description ?? null},
          ${candidate.publisher ?? null}, ${candidate.published_date ?? null},
          ${candidate.cover_url ?? null}, ${candidate.categories})

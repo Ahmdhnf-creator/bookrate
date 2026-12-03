@@ -32,6 +32,44 @@ export async function rateBook(
   return { status: 'saved' }
 }
 
+/** Simpan rating + isi ulasan user sendiri (satu review aktif per buku). */
+export async function publishReview(
+  bookId: string,
+  rating: number,
+  content: string,
+): Promise<{ status: 'saved' | 'unauthenticated' | 'invalid' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  const body = content.trim().slice(0, 5000)
+  if (!body) return { status: 'invalid' }
+  const r = clampRating(rating)
+
+  await withUserContext(claims, async (tx) => {
+    const existing = await tx.reviews.findFirst({
+      where: { user_id: claims.sub, book_id: bookId, deleted_at: null },
+    })
+    if (existing) {
+      await tx.reviews.update({
+        where: { id: existing.id },
+        data: { rating: r, title: body.slice(0, 120), content: body, updated_at: new Date() },
+      })
+    } else {
+      await tx.reviews.create({
+        data: {
+          user_id: claims.sub,
+          book_id: bookId,
+          rating: r,
+          title: body.slice(0, 120),
+          content: body,
+        },
+      })
+    }
+  })
+
+  revalidatePath(`/books/${bookId}`)
+  return { status: 'saved' }
+}
+
 /** Set status library (library_entries, unique user+book, status reading_status). */
 export async function setLibraryStatus(
   bookId: string,
@@ -112,6 +150,26 @@ export async function deleteReview(
     await tx.$executeRawUnsafe('select public.soft_delete_review($1::uuid)', reviewId)
   })
   return { status: 'deleted' }
+}
+
+/** Simpan progres baca (jumlah halaman) ke library_entries milik sendiri. */
+export async function updateProgress(
+  bookId: string,
+  page: number,
+): Promise<{ status: 'saved' | 'unauthenticated' | 'invalid' }> {
+  const claims = await getUserClaims()
+  if (!claims) return { status: 'unauthenticated' }
+  const progress = Math.min(100000, Math.max(0, Math.trunc(Number(page) || 0)))
+  if (!Number.isFinite(progress) || progress < 0) return { status: 'invalid' }
+  await withUserContext(claims, async (tx) => {
+    await tx.library_entries.upsert({
+      where: { user_id_book_id: { user_id: claims.sub, book_id: bookId } },
+      create: { user_id: claims.sub, book_id: bookId, progress, status: 'READING' },
+      update: { progress, updated_at: new Date() },
+    })
+  })
+  revalidatePath(`/books/${bookId}`)
+  return { status: 'saved' }
 }
 
 /** Follow/unfollow user (follows, no self). */

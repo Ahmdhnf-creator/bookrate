@@ -5,7 +5,7 @@
   "scripts": {
     "seed": "bun run scripts/seed-books.ts",
     "dev": "next dev",
-    "build": "next build",
+    "build": "bunx prisma generate --schema ../../packages/db/schema.prisma && next build",
     "start": "next start",
     "lint": "next lint",
     "test": "bun test --env-file=.env.local",

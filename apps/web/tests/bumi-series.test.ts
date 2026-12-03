@@ -33,7 +33,7 @@ test('BumiSeries: no BookRate brand', () => {
   expect(src).not.toContain('BookRate')
 })
 
-test('BumiSeries: page.tsx renders BumiSeries', () => {
-  expect(page).toContain('BumiSeries')
-  expect(page).toContain('src/components/bumi-series')
+test('BumiSeries: legacy component no longer rendered on home (replaced by NovelSeries)', () => {
+  expect(page).not.toContain('<BumiSeries')
+  expect(page).toContain('<NovelSeries')
 })

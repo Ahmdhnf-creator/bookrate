@@ -1,97 +1,98 @@
-// Footer homepage — hanya link ke route yang BENAR-BENAR ada. Tidak ada link
-// placeholder, tidak ada social tanpa URL nyata, tidak ada aset baru.
-// (Lihat docs/superpowers/plans/2026-11-30-homepage-layout-refinement-persuasive-footer.md.)
+const year = new Date().getFullYear()
+
+const EXPLORE = [
+  { label: 'Most Popular', href: '/books?sort=popular' },
+  { label: 'Recommended Books', href: '/books' },
+  { label: 'Recently Evaluated', href: '/books?sort=evaluated' },
+  { label: 'Book Lists', href: '/books/lists' },
+]
+
+const COMMUNITY = [
+  { label: 'Discover Readers', href: '/users' },
+  { label: 'Reading Community', href: '/friends' },
+]
+
+const SUPPORT = [
+  { label: 'Help Center', href: '/help' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms of Service', href: '/terms' },
+]
+
 export default function Footer() {
-  const year = new Date().getFullYear()
   return (
-    <footer className="mt-16 border-t border-[color:var(--color-border,#e7e3dd)] pt-10 text-sm text-gray-500">
-      <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-        {/* Kolom 1 — Brand */}
-        <div className="col-span-2 sm:col-span-1">
-          <p className="text-base font-bold tracking-tight text-gray-900">readora</p>
-          <p className="mt-2 max-w-xs text-gray-500">Track, rate, and share your books.</p>
+    <footer className="border-t border-home-sapphire-container bg-home-deep-navy text-home-cream">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 border-b border-home-cream/15 pb-12 md:grid-cols-12">
+          {/* Brand */}
+          <div className="flex flex-col gap-3 md:col-span-4">
+            <div className="flex items-center gap-2">
+              <img
+                src="/logo-white.png"
+                alt=""
+                aria-hidden="true"
+                className="h-5 w-auto max-w-[5rem] object-contain"
+              />
+              <span className="font-home-display text-base font-semibold">Readora</span>
+            </div>
+            <p className="max-w-xs text-base text-home-cream/80">
+              Track, rate, and share your books.
+            </p>
+          </div>
+
+          {/* Explore */}
+          <nav className="flex flex-col gap-3 md:col-span-2" aria-label="Explore">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-home-yellow">
+              Explore
+            </h3>
+            <ul className="space-y-2 text-sm text-home-cream/80">
+              {EXPLORE.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="hover:text-home-cream">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Community */}
+          <nav className="flex flex-col gap-3 md:col-span-3" aria-label="Community">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-home-turquoise">
+              Community
+            </h3>
+            <ul className="space-y-2 text-sm text-home-cream/80">
+              {COMMUNITY.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="hover:text-home-cream">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Support */}
+          <nav className="flex flex-col gap-3 md:col-span-3" aria-label="Support">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-home-pink">
+              Support
+            </h3>
+            <ul className="space-y-2 text-sm text-home-cream/80">
+              {SUPPORT.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="hover:text-home-cream">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-        {/* Kolom 2 — Explore (route nyata) */}
-        <nav aria-label="Explore">
-          <h3 className="mb-3 font-semibold text-gray-900">Explore</h3>
-          <ul className="space-y-2">
-            <li>
-              <a href="/books?sort=popular" className="hover:text-accent hover:underline">
-                Most Popular
-              </a>
-            </li>
-            <li>
-              <a href="/books" className="hover:text-accent hover:underline">
-                Recommended Books
-              </a>
-            </li>
-            <li>
-              <a href="/books?sort=evaluated" className="hover:text-accent hover:underline">
-                Recently Evaluated
-              </a>
-            </li>
-            <li>
-              <a href="/books/lists" className="hover:text-accent hover:underline">
-                Book Lists
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        {/* Kolom 3 — Community (route nyata) */}
-        <nav aria-label="Community">
-          <h3 className="mb-3 font-semibold text-gray-900">Community</h3>
-          <ul className="space-y-2">
-            <li>
-              <a href="/users" className="hover:text-accent hover:underline">
-                Discover Readers
-              </a>
-            </li>
-            <li>
-              <a href="/friends" className="hover:text-accent hover:underline">
-                Reading Community
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        {/* Kolom 4 — Support (halaman placeholder; konten nanti diisi) */}
-        <nav aria-label="Support">
-          <h3 className="mb-3 font-semibold text-gray-900">Support</h3>
-          <ul className="space-y-2">
-            <li>
-              <a href="/help" className="hover:text-accent hover:underline">
-                Help Center
-              </a>
-            </li>
-            <li>
-              <a href="/contact" className="hover:text-accent hover:underline">
-                Contact
-              </a>
-            </li>
-            <li>
-              <a href="/privacy" className="hover:text-accent hover:underline">
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a href="/terms" className="hover:text-accent hover:underline">
-                Terms of Service
-              </a>
-            </li>
-            <li>
-              <a href="/about" className="hover:text-accent hover:underline">
-                About Us
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-
-      {/* Bagian paling bawah — copyright + nama + tahun dinamis */}
-      <div className="mt-10 border-t border-[color:var(--color-border,#e7e3dd)] pt-4 text-xs text-gray-400">
-        © {year} readora
+        <div className="flex flex-col gap-4 pt-8 text-sm text-home-cream/75 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} Readora. All rights reserved.</p>
+          <p>A joyful, full-color home for readers.</p>
+        </div>
       </div>
     </footer>
   )

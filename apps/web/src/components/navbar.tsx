@@ -1,6 +1,8 @@
 import { withUserContext } from '@bookrate/db'
 import { getUserClaims } from '../lib/supabase'
+import { IconNotifikasi } from './icons'
 import { signOut } from './nav-actions'
+import NotificationCenter from './notification-center'
 
 const NAV_LINKS = [
   { href: '/books?sort=popular', label: 'Most Popular' },
@@ -22,19 +24,9 @@ export default async function Navbar() {
   let friends: FriendLite[] = []
   let friendCount = 0
   let unread = 0
-  if (session) {
-    try {
-      const rows = await withUserContext(session, async (tx) =>
-        tx.$queryRawUnsafe<{ count: bigint }[]>(
-          'select count(*)::bigint as count from public.notifications where user_id = $1 and read = false',
-          session.sub,
-        ),
-      )
-      unread = Number(rows[0]?.count ?? 0)
-    } catch {
-      unread = 0
-    }
-  }
+  let username = ''
+  let avatarUrl: string | null = null
+
   if (session) {
     try {
       const data = await withUserContext(session, async (tx) => {
@@ -61,134 +53,202 @@ export default async function Navbar() {
             ),
           )
         ).filter((p): p is NonNullable<typeof p> => p != null)
-        return { friends: list.slice(0, 8), friendCount: list.length }
+        const unreadRows = await tx.$queryRawUnsafe<{ count: bigint }[]>(
+          'select count(*)::bigint as count from public.notifications where user_id = $1 and read = false',
+          session.sub,
+        )
+        const me = await tx.profiles.findUnique({ where: { id: session.sub } }).catch(() => null)
+        return {
+          friends: list.slice(0, 8),
+          friendCount: list.length,
+          unread: Number(unreadRows[0]?.count ?? 0),
+          username: me?.username ?? '',
+          avatarUrl: me?.avatar_url ?? null,
+        }
       })
       friends = data.friends
       friendCount = data.friendCount
+      unread = data.unread
+      username = data.username
+      avatarUrl = data.avatarUrl
     } catch {
       friends = []
       friendCount = 0
+      unread = 0
     }
   }
 
   return (
-    <nav className="sticky top-0 z-10 border-b border-[color:var(--color-border,#e7e3dd)] bg-[color:var(--color-background,#f8f6f2)]/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-        {/* Brand kiri */}
-        <a
-          href="/"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-gray-900"
-        >
-          {/* biome-ignore lint/performance/noImgElement: static local asset */}
-          <img src="/logo.png" alt="readora" className="h-8 w-8 rounded-full object-cover" />
-          <span>readora</span>
+    <header className="sticky top-0 z-50 border-b border-home-outline bg-home-cream font-home-body text-home-dark-text">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <a href="/" className="flex items-center gap-2 rounded">
+          <img
+            src="/logo-black.png"
+            alt=""
+            aria-hidden="true"
+            className="h-6 w-auto max-w-[6rem] object-contain"
+          />
+          <span className="font-home-display text-lg font-semibold tracking-tight">Readora</span>
         </a>
 
-        {/* Link kiri */}
-        <ul className="flex flex-wrap items-center gap-1">
+        {/* Primary nav */}
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((l) => (
-            <li key={l.href}>
+            <a
+              key={l.href}
+              href={l.href}
+              className="text-sm font-medium text-home-dark-text hover:text-home-purple"
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Right group */}
+        {!loggedIn ? (
+          <div className="flex items-center gap-3">
+            <a
+              href="/login"
+              className="rounded px-3 py-2 text-sm font-medium hover:bg-home-blue-soft"
+            >
+              Login
+            </a>
+            <a
+              href="/register"
+              className="rounded bg-home-purple px-4 py-2 text-sm font-medium text-white hover:bg-home-purple/90"
+            >
+              Sign In
+            </a>
+          </div>
+        ) : (
+          <div className="hidden items-center gap-3 md:flex">
+            {/* Bell */}
+            <details className="relative">
+              <summary className="relative inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-home-outline bg-white hover:bg-home-yellow-soft">
+                <span className="sr-only">Notifikasi</span>
+                <IconNotifikasi className="h-5 w-5 text-home-blue" />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-home-coral px-1.5 text-[11px] font-medium text-home-on-coral-soft">
+                    {unread}
+                  </span>
+                )}
+              </summary>
+              <div className="absolute right-0 z-50 mt-2">
+                <NotificationCenter />
+              </div>
+            </details>
+
+            {/* Friends */}
+            <details className="relative">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded px-3 py-2 text-sm font-medium hover:bg-home-mint-soft">
+                <span
+                  className="material-symbols-outlined text-base text-home-mint"
+                  aria-hidden="true"
+                >
+                  group
+                </span>
+                Teman{friendCount > 0 ? ` (${friendCount})` : ''}
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                  expand_more
+                </span>
+              </summary>
+              <div className="absolute right-0 z-50 mt-2 w-56 rounded-md border border-home-outline bg-white py-1.5 shadow-md">
+                <a href="/friends" className="block px-4 py-2 text-sm hover:bg-home-mint-soft">
+                  My Friends
+                </a>
+                <a href="/users" className="block px-4 py-2 text-sm hover:bg-home-blue-soft">
+                  Discover Readers
+                </a>
+                <a
+                  href="/notifications"
+                  className="block px-4 py-2 text-sm hover:bg-home-pink-soft"
+                >
+                  Reading Activity
+                </a>
+                <a href="/users" className="block px-4 py-2 text-sm hover:bg-home-yellow-soft">
+                  Cari teman lain
+                </a>
+                {friends.length > 0 && (
+                  <ul className="border-t border-home-outline px-2 py-1">
+                    {friends.map((f) => (
+                      <li key={f.id}>
+                        <a
+                          href={`/users/${f.username}`}
+                          className="block truncate rounded px-2 py-1.5 text-sm hover:bg-gray-50"
+                        >
+                          {f.display_name ?? f.username}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
+
+            {/* Profile pill */}
+            <a
+              href="/account"
+              className="inline-flex items-center gap-2 rounded-full border border-home-outline bg-white py-1 pl-1.5 pr-3.5 hover:bg-home-pink-soft"
+            >
+              {/* biome-ignore lint/performance/noImgElement: arbitrary avatar host */}
+              <img
+                src={avatarUrl ?? '/logo-black.png'}
+                alt="readora"
+                className="h-6 w-6 rounded-full object-cover ring-2 ring-home-orange"
+              />
+              <span className="text-sm font-medium">{username || 'Profil'}</span>
+            </a>
+
+            {/* Logout */}
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded px-3 py-2 text-sm font-medium text-home-secondary-text hover:bg-home-red-soft hover:text-home-red"
+              >
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  logout
+                </span>
+                Logout
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* Mobile */}
+        <details className="relative md:hidden">
+          <summary className="inline-flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded border border-home-outline bg-white">
+            <span className="sr-only">Open menu</span>
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+              menu
+            </span>
+          </summary>
+          <nav
+            id="mobile-drawer"
+            aria-label="Mobile navigation"
+            className="absolute right-0 z-50 mt-2 flex w-56 flex-col gap-1 rounded border border-home-outline bg-white p-4 shadow-md"
+          >
+            {NAV_LINKS.map((l, i) => (
               <a
+                key={l.href}
                 href={l.href}
-                className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent"
+                className={`rounded px-3 py-2 text-sm font-medium hover:bg-home-${['blue-soft', 'mint-soft', 'pink-soft'][i]}`}
               >
                 {l.label}
               </a>
-            </li>
-          ))}
-        </ul>
-
-        {/* Kanan */}
-        <div className="flex flex-wrap items-center gap-1 md:gap-2">
-          {loggedIn ? (
-            <>
-              <a
-                href="/account"
-                className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent"
-              >
-                Profil{unread > 0 ? ` (${unread})` : ''}
-              </a>
-
-              {/* Teman dropdown (CSS-only) */}
-              <details className="relative">
-                <summary className="cursor-pointer list-none rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent">
-                  Teman{friendCount > 0 ? ` (${friendCount})` : ''}
-                </summary>
-                <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl bg-white p-3 shadow-md">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-400">
-                    Temanmu
-                  </p>
-                  {friends.length === 0 ? (
-                    <p className="text-sm text-gray-500">Belum ada teman.</p>
-                  ) : (
-                    <ul className="max-h-64 space-y-1 overflow-auto">
-                      {friends.map((f) => (
-                        <li key={f.id}>
-                          <a
-                            href={`/users/${f.username}`}
-                            className="flex items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-                          >
-                            {f.avatar_url ? (
-                              // biome-ignore lint/performance/noImgElement: arbitrary avatar host
-                              <img
-                                src={f.avatar_url}
-                                alt={f.username}
-                                className="h-6 w-6 rounded-full object-cover"
-                              />
-                            ) : (
-                              <span
-                                className="h-6 w-6 rounded-full bg-gray-200"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="truncate">{f.display_name ?? f.username}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <a
-                    href="/users"
-                    className="mt-2 block rounded px-2 py-1.5 text-sm font-medium text-accent hover:bg-gray-50"
-                  >
-                    Cari teman lain →
-                  </a>
-                  <a
-                    href="/friends"
-                    className="mt-1 block rounded px-2 py-1.5 text-xs text-gray-400 hover:bg-gray-50"
-                  >
-                    Kelola teman →
-                  </a>
-                </div>
-              </details>
-
-              <form action={signOut} className="ml-2">
-                <button
-                  type="submit"
-                  className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-red-600"
-                >
-                  Logout
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <a
-                href="/login"
-                className="rounded px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-accent"
-              >
-                Login
-              </a>
-              <a
-                href="/register"
-                className="rounded-2xl bg-accent px-4 py-1.5 text-sm font-medium text-white hover:bg-accent/90"
-              >
-                Sign In
-              </a>
-            </>
-          )}
-        </div>
+            ))}
+            <a href="/friends" className="rounded px-3 py-2 text-sm hover:bg-home-yellow-soft">
+              Friends &amp; Readers
+            </a>
+            <a href="/notifications" className="rounded px-3 py-2 text-sm hover:bg-home-coral-soft">
+              Notifikasi
+            </a>
+            <a href="/account" className="rounded px-3 py-2 text-sm hover:bg-home-lavender-soft">
+              Profil / Akun
+            </a>
+          </nav>
+        </details>
       </div>
-    </nav>
+    </header>
   )
 }
